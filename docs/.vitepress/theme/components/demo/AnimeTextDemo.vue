@@ -1,7 +1,6 @@
 <script setup lang="ts">
-  import { type Target } from "animejs"
   import { ref, useTemplateRef } from "vue"
-  import { AnimeText, useAnimate } from "@juleshry/vue-animejs"
+  import { AnimeText, stagger, useAnimate } from "@juleshry/vue-animejs"
 
   const messages = ["Hello, vue-animejs!", "Split by AnimeText.", "New content, new split."]
   const index = ref(0)
@@ -11,7 +10,7 @@
     translateY: [-24, 0],
     opacity: [0, 1],
     duration: 700,
-    delay: (_?: Target, i = 0) => i * 40,
+    delay: stagger(40),
     ease: "outExpo",
   })
 

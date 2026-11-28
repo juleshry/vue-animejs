@@ -1,7 +1,6 @@
 <script setup lang="ts">
-  import { type Target } from "animejs"
   import { ref, useTemplateRef } from "vue"
-  import { AnimeText, useAnimate } from "@lib"
+  import { AnimeText, stagger, useAnimate } from "@lib"
   import SectionWrapper from "../../components/SectionWrapper.vue"
 
   const message = ref("Hello, vue-animejs!")
@@ -13,7 +12,8 @@
     translateY: [-24, 0],
     opacity: [0, 1],
     duration: 700,
-    delay: (_?: Target, i = 0) => i * 50,
+    // Our stagger: the spread is recomputed for each new split, whatever the character count
+    delay: stagger(50),
     ease: "outExpo",
   })
 </script>
