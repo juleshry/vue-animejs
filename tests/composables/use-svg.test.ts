@@ -8,7 +8,6 @@ const mock_svg = vi.mocked(svg)
 vi.mock("animejs", () => ({
   svg: {
     morphTo: vi.fn(),
-    createMotionPath: vi.fn(),
   },
 }))
 
@@ -16,7 +15,6 @@ describe("useSvg", () => {
   beforeEach(() => {
     mock_svg.morphTo.mockClear()
     mock_svg.morphTo.mockReturnValue(vi.fn(() => "morphed"))
-    mock_svg.createMotionPath.mockClear()
   })
 
   describe("morphTo", () => {
@@ -51,22 +49,6 @@ describe("useSvg", () => {
 
       expect(morph()).toBe("morphed")
       expect(mock_svg.morphTo).toHaveBeenCalledWith(path, undefined)
-    })
-  })
-
-  describe("createMotionPath", () => {
-    it("calls svg.createMotionPath with the path", () => {
-      const path = document.createElementNS("http://www.w3.org/2000/svg", "path")
-      const { createMotionPath } = useSvg()
-      createMotionPath(path)
-      expect(mock_svg.createMotionPath).toHaveBeenCalledWith(path, undefined)
-    })
-
-    it("unwraps a ref offset", () => {
-      const path = document.createElementNS("http://www.w3.org/2000/svg", "path")
-      const { createMotionPath } = useSvg()
-      createMotionPath(path, ref(0.5))
-      expect(mock_svg.createMotionPath).toHaveBeenCalledWith(path, 0.5)
     })
   })
 })

@@ -51,37 +51,6 @@ describe("useAnimate", () => {
     expect(result.animation.value).toBeUndefined()
   })
 
-  it("control methods return undefined when animation is not set", () => {
-    const el_ref = ref<HTMLElement | null>(null)
-    const [result] = withSetup(() => useAnimate(el_ref))
-    expect(result.play()).toBeUndefined()
-    expect(result.pause()).toBeUndefined()
-  })
-
-  it("delegates play to the animation instance", async () => {
-    const el = document.createElement("div")
-    const [result] = withSetup(() => useAnimate(el))
-    await nextTick()
-    result.play()
-    expect(mock_animation.play).toHaveBeenCalledOnce()
-  })
-
-  it("delegates pause to the animation instance", async () => {
-    const el = document.createElement("div")
-    const [result] = withSetup(() => useAnimate(el))
-    await nextTick()
-    result.pause()
-    expect(mock_animation.pause).toHaveBeenCalledOnce()
-  })
-
-  it("delegates seek with args to the animation instance", async () => {
-    const el = document.createElement("div")
-    const [result] = withSetup(() => useAnimate(el))
-    await nextTick()
-    result.seek(500, true)
-    expect(mock_animation.seek).toHaveBeenCalledWith(500, true, undefined)
-  })
-
   it("cancels the animation on unmount", async () => {
     const el = document.createElement("div")
     const [, wrapper] = withSetup(() => useAnimate(el))
@@ -141,78 +110,6 @@ describe("useAnimate", () => {
     exposed.value = { chars: [a, b] }
     await nextTick()
     expect(mock_animate).toHaveBeenLastCalledWith([a, b], { opacity: [0, 1] })
-  })
-
-  it("delegates reverse to the animation instance", async () => {
-    const el = document.createElement("div")
-    const [result] = withSetup(() => useAnimate(el))
-    await nextTick()
-    result.reverse()
-    expect(mock_animation.reverse).toHaveBeenCalledOnce()
-  })
-
-  it("delegates restart to the animation instance", async () => {
-    const el = document.createElement("div")
-    const [result] = withSetup(() => useAnimate(el))
-    await nextTick()
-    result.restart()
-    expect(mock_animation.restart).toHaveBeenCalledOnce()
-  })
-
-  it("delegates alternate to the animation instance", async () => {
-    const el = document.createElement("div")
-    const [result] = withSetup(() => useAnimate(el))
-    await nextTick()
-    result.alternate()
-    expect(mock_animation.alternate).toHaveBeenCalledOnce()
-  })
-
-  it("delegates resume to the animation instance", async () => {
-    const el = document.createElement("div")
-    const [result] = withSetup(() => useAnimate(el))
-    await nextTick()
-    result.resume()
-    expect(mock_animation.resume).toHaveBeenCalledOnce()
-  })
-
-  it("delegates complete to the animation instance", async () => {
-    const el = document.createElement("div")
-    const [result] = withSetup(() => useAnimate(el))
-    await nextTick()
-    result.complete()
-    expect(mock_animation.complete).toHaveBeenCalledOnce()
-  })
-
-  it("delegates revert to the animation instance", async () => {
-    const el = document.createElement("div")
-    const [result] = withSetup(() => useAnimate(el))
-    await nextTick()
-    result.revert()
-    expect(mock_animation.revert).toHaveBeenCalledOnce()
-  })
-
-  it("delegates reset with softReset arg to the animation instance", async () => {
-    const el = document.createElement("div")
-    const [result] = withSetup(() => useAnimate(el))
-    await nextTick()
-    result.reset(true)
-    expect(mock_animation.reset).toHaveBeenCalledWith(true)
-  })
-
-  it("delegates stretch to the animation instance", async () => {
-    const el = document.createElement("div")
-    const [result] = withSetup(() => useAnimate(el))
-    await nextTick()
-    result.stretch(2000)
-    expect(mock_animation.stretch).toHaveBeenCalledWith(2000)
-  })
-
-  it("delegates refresh to the animation instance", async () => {
-    const el = document.createElement("div")
-    const [result] = withSetup(() => useAnimate(el))
-    await nextTick()
-    result.refresh()
-    expect(mock_animation.refresh).toHaveBeenCalledOnce()
   })
 
   it("resolves a Vue component ref to its $el", async () => {

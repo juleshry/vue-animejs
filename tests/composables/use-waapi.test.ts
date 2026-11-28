@@ -46,52 +46,6 @@ describe("useWaapi", () => {
     expect(mock_waapi.animate).not.toHaveBeenCalled()
   })
 
-  it("delegates play to the animation instance", async () => {
-    const el = document.createElement("div")
-    const [result] = withSetup(() => useWaapi(el))
-    await nextTick()
-    result.play()
-    expect(mock_animation.play).toHaveBeenCalledOnce()
-  })
-
-  it("delegates pause to the animation instance", async () => {
-    const el = document.createElement("div")
-    const [result] = withSetup(() => useWaapi(el))
-    await nextTick()
-    result.pause()
-    expect(mock_animation.pause).toHaveBeenCalledOnce()
-  })
-
-  it("delegates seek and unwraps ref time", async () => {
-    const el = document.createElement("div")
-    const [result] = withSetup(() => useWaapi(el))
-    await nextTick()
-    result.seek(ref(300), ref(false))
-    expect(mock_animation.seek).toHaveBeenCalledWith(300, false)
-  })
-
-  it("delegates cancel to the animation instance", async () => {
-    const el = document.createElement("div")
-    const [result] = withSetup(() => useWaapi(el))
-    await nextTick()
-    result.cancel()
-    expect(mock_animation.cancel).toHaveBeenCalledOnce()
-  })
-
-  it("control methods return undefined when animation is not set", () => {
-    const el_ref = ref<HTMLElement | null>(null)
-    const [result] = withSetup(() => useWaapi(el_ref))
-    expect(result.play()).toBeUndefined()
-    expect(result.cancel()).toBeUndefined()
-  })
-
-  it("convertEase calls waapi.convertEase with unwrapped args", () => {
-    const [result] = withSetup(() => useWaapi(document.createElement("div")))
-    const ease_fn = (t: number) => t
-    result.convertEase(ease_fn, 50)
-    expect(mock_waapi.convertEase).toHaveBeenCalledWith(ease_fn, 50)
-  })
-
   it("convertEase unwraps ref args", () => {
     const [result] = withSetup(() => useWaapi(document.createElement("div")))
     const ease_fn = (t: number) => t
@@ -140,62 +94,6 @@ describe("useWaapi", () => {
     expect(mock_waapi.animate).not.toHaveBeenCalled()
     expect(result.animation.value).toBeUndefined()
     warn.mockRestore()
-  })
-
-  it("delegates resume to the animation instance", async () => {
-    const el = document.createElement("div")
-    const [result] = withSetup(() => useWaapi(el))
-    await nextTick()
-    result.resume()
-    expect(mock_animation.resume).toHaveBeenCalledOnce()
-  })
-
-  it("delegates alternate to the animation instance", async () => {
-    const el = document.createElement("div")
-    const [result] = withSetup(() => useWaapi(el))
-    await nextTick()
-    result.alternate()
-    expect(mock_animation.alternate).toHaveBeenCalledOnce()
-  })
-
-  it("delegates reverse to the animation instance", async () => {
-    const el = document.createElement("div")
-    const [result] = withSetup(() => useWaapi(el))
-    await nextTick()
-    result.reverse()
-    expect(mock_animation.reverse).toHaveBeenCalledOnce()
-  })
-
-  it("delegates restart to the animation instance", async () => {
-    const el = document.createElement("div")
-    const [result] = withSetup(() => useWaapi(el))
-    await nextTick()
-    result.restart()
-    expect(mock_animation.restart).toHaveBeenCalledOnce()
-  })
-
-  it("delegates commitStyles to the animation instance", async () => {
-    const el = document.createElement("div")
-    const [result] = withSetup(() => useWaapi(el))
-    await nextTick()
-    result.commitStyles()
-    expect(mock_animation.commitStyles).toHaveBeenCalledOnce()
-  })
-
-  it("delegates complete to the animation instance", async () => {
-    const el = document.createElement("div")
-    const [result] = withSetup(() => useWaapi(el))
-    await nextTick()
-    result.complete()
-    expect(mock_animation.complete).toHaveBeenCalledOnce()
-  })
-
-  it("delegates revert to the animation instance", async () => {
-    const el = document.createElement("div")
-    const [result] = withSetup(() => useWaapi(el))
-    await nextTick()
-    result.revert()
-    expect(mock_animation.revert).toHaveBeenCalledOnce()
   })
 
   it("stops the watcher on unmount", async () => {

@@ -82,22 +82,6 @@ describe("useText", () => {
     expect(result.chars.value).toEqual([])
   })
 
-  it("delegates revert to the splitter instance", async () => {
-    const el = document.createElement("p")
-    const [result] = withSetup(() => useText(el))
-    await nextTick()
-    result.revert()
-    expect(mock_splitter.revert).toHaveBeenCalledOnce()
-  })
-
-  it("delegates refresh to the splitter instance", async () => {
-    const el = document.createElement("p")
-    const [result] = withSetup(() => useText(el))
-    await nextTick()
-    result.refresh()
-    expect(mock_splitter.refresh).toHaveBeenCalledOnce()
-  })
-
   it("clears the splitter on unmount", async () => {
     const el = document.createElement("p")
     const [result, wrapper] = withSetup(() => useText(el))

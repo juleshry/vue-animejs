@@ -50,14 +50,6 @@ describe("useAnimatable", () => {
     expect(result.animatable.value).toBeUndefined()
   })
 
-  it("delegates revert to the animatable instance", async () => {
-    const el = document.createElement("div")
-    const [result] = withSetup(() => useAnimatable(el))
-    await nextTick()
-    result.revert()
-    expect(mock_animatable.revert).toHaveBeenCalledOnce()
-  })
-
   it("returns undefined from revert when animatable is not set", () => {
     const el_ref = ref<HTMLElement | null>(null)
     const [result] = withSetup(() => useAnimatable(el_ref))

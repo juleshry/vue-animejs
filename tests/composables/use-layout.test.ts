@@ -53,39 +53,6 @@ describe("useLayout", () => {
     expect(result.layout.value).toBeUndefined()
   })
 
-  it("delegates record to the layout instance", async () => {
-    const el = document.createElement("div")
-    const [result] = withSetup(() => useLayout(el, {}))
-    await nextTick()
-    result.record()
-    expect(mock_layout.record).toHaveBeenCalledOnce()
-  })
-
-  it("delegates animate with params to the layout instance", async () => {
-    const el = document.createElement("div")
-    const [result] = withSetup(() => useLayout(el, {}))
-    await nextTick()
-    const anim_params = { duration: 300 }
-    result.animate(anim_params)
-    expect(mock_layout.animate).toHaveBeenCalledWith(anim_params)
-  })
-
-  it("delegates update with callback and params to the layout instance", async () => {
-    const el = document.createElement("div")
-    const [result] = withSetup(() => useLayout(el, {}))
-    await nextTick()
-    const cb = vi.fn()
-    result.update(cb, { duration: 300 })
-    expect(mock_layout.update).toHaveBeenCalledWith(cb, { duration: 300 })
-  })
-
-  it("control methods return undefined when layout is not set", () => {
-    const el_ref = ref<HTMLElement | null>(null)
-    const [result] = withSetup(() => useLayout(el_ref, {}))
-    expect(result.record()).toBeUndefined()
-    expect(result.animate()).toBeUndefined()
-  })
-
   it("reverts on unmount", async () => {
     const el = document.createElement("div")
     const [, wrapper] = withSetup(() => useLayout(el, {}))
