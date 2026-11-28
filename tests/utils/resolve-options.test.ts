@@ -1,10 +1,11 @@
 import { describe, it, expect, expectTypeOf, vi } from "vite-plus/test"
 import { computed, defineComponent, h, reactive, ref, watchEffect, type ComponentPublicInstance } from "vue"
 import { mount } from "@vue/test-utils"
-import { type DraggableParams } from "animejs"
+import { type AnimationParams, type DraggableParams } from "animejs"
 import { type MaybeRefOptions } from "@src/utils/resolve-options.ts"
 import { resolveOptions } from "@src/utils/resolve-options.ts"
 import { isPlainObject } from "@src/utils/is-plain-object.ts"
+import { stagger } from "@src/helpers/stagger.ts"
 
 describe("resolveOptions", () => {
   it("returns a plain object as a new object with the same values", () => {
@@ -28,9 +29,15 @@ describe("resolveOptions", () => {
     })
   })
 
-  it("gives undefined for a ref holding null (an empty template ref), but keeps a plain null", () => {
-    expect(resolveOptions<{ container?: unknown }>({ container: ref(null) })).toEqual({ container: undefined })
+  it("leaves out a ref holding null (an empty template ref), but keeps a plain null", () => {
+    expect(resolveOptions<{ container?: unknown }>({ container: ref(null) })).not.toHaveProperty("container")
     expect(resolveOptions<{ container?: unknown }>({ container: null })).toEqual({ container: null })
+  })
+
+  it("leaves out undefined properties, so Anime.js never reads them as tween targets", () => {
+    const resolved = resolveOptions<AnimationParams>({ x: 250, delay: undefined })
+    expect(resolved).toEqual({ x: 250 })
+    expect(resolved).not.toHaveProperty("delay")
   })
 
   it("unwraps one level only: refs inside nested objects and arrays are left alone", () => {
@@ -107,5 +114,16 @@ describe("resolveOptions", () => {
     expectTypeOf(ref<ComponentPublicInstance | null>(null)).not.toExtend<
       MaybeRefOptions<DraggableParams>["releaseMass"]
     >()
+  })
+
+  it("accepts an object inferred from several branches, whose missing keys are typed `?: undefined`", () => {
+    const revealed = ref(false)
+    const options = computed(() => {
+      if (revealed.value) {
+        return { height: { from: 0, to: (_: unknown, i = 0) => i }, duration: 500, onBeforeUpdate: () => {} }
+      }
+      return { height: [0, 1, 0], delay: stagger(7.5), loop: true, ease: "linear", onLoop: () => {} }
+    })
+    expectTypeOf(options).toExtend<Parameters<typeof resolveOptions<AnimationParams>>[0]>()
   })
 })

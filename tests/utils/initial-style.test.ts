@@ -9,6 +9,12 @@ describe("getInitialStyle", () => {
     expect(getInitialStyle(undefined)).toEqual({})
   })
 
+  it("skips an undefined property", () => {
+    expect(getInitialStyle({ opacity: undefined, x: [10, 0] } as never)).toEqual({
+      transform: "translateX(10px)",
+    })
+  })
+
   describe("supported forms", () => {
     it("emits the first value of a [from, to] array", () => {
       expect(getInitialStyle({ opacity: [0, 1] })).toEqual({ opacity: "0" })

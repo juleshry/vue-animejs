@@ -70,7 +70,7 @@ The whole options object can also be a `ref`, a `computed` or a getter, and muta
 useAnimate(el, () => ({ translateX: distance.value * 2, duration: 600 }))
 ```
 
-A ref inside the options may hold `null`, like a template ref before mount: the option then counts as unset, so `useDraggable(box, { container })` or `useScope({ root })` work with template refs as-is. Pass the template ref itself, not its `.value`. Where an option accepts an element, a ref to a component works too and resolves to the component's root element (`$el`), the same way targets do.
+A ref inside the options may hold `null`, like a template ref before mount: the option then counts as unset, so `useDraggable(box, { container })` or `useScope({ root })` work with template refs as-is. Pass the template ref itself, not its `.value`. An option set to `undefined` counts as unset too, so an options object built in a branching `computed` needs no type annotation, even though TypeScript types each branch's missing keys as `?: undefined`. Where an option accepts an element, a ref to a component works too and resolves to the component's root element (`$el`), the same way targets do.
 
 The exported `MaybeRefOptions<T>` type describes such an options object, if you wrap a composable in your own.
 
