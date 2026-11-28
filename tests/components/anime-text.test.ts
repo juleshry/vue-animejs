@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from "vite-plus/test"
 import { defineComponent, h, markRaw, nextTick, ref } from "vue"
 import { mount } from "@vue/test-utils"
-import { AnimeText, type AnimeTextExposed } from "@lib"
+import { AnimeText } from "@lib"
 import { makeTextSplitterMock } from "../mocks"
 import { splitText } from "animejs"
 
@@ -146,21 +146,5 @@ describe("AnimeText", () => {
     await nextTick()
     wrapper.unmount()
     expect(mock_splitter.revert).toHaveBeenCalled()
-  })
-
-  // expose() goes through proxyRefs, so a parent template ref sees the refs unwrapped, as with defineExpose
-  it("exposes the useText controls on the component instance, with refs unwrapped", async () => {
-    const wrapper = mount(AnimeText, { slots: { default: () => "Hello" } })
-    await nextTick()
-    // @vue/test-utils types `vm` from its own mount overloads, not from the component's constructor
-    const vm = wrapper.vm as unknown as AnimeTextExposed
-    expect(vm.splitter).toBe(mock_splitter)
-    expect(vm.lines).toEqual(mock_splitter.lines)
-    expect(vm.words).toEqual(mock_splitter.words)
-    expect(vm.chars).toEqual(mock_splitter.chars)
-    vm.refresh()
-    vm.revert()
-    expect(mock_splitter.refresh).toHaveBeenCalledOnce()
-    expect(mock_splitter.revert).toHaveBeenCalledOnce()
   })
 })

@@ -152,7 +152,7 @@ export const component_routes = [
   {
     path: "/components/anime-scroll",
     component: AnimeScrollSection,
-    meta: { label: "AnimeScroll", description: "Scroll observer on its element, driving an animation" },
+    meta: { label: "AnimeScroll", description: "Scroll container driving the animations inside it" },
   },
 ]
 

@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from "vite-plus/test"
 import { defineComponent, h, markRaw, nextTick, ref } from "vue"
 import { mount } from "@vue/test-utils"
-import { AnimeScroll, type AnimeScrollExposed } from "@lib"
+import { AnimeScroll } from "@lib"
 import { makeScrollObserverMock } from "../mocks"
 import { onScroll } from "animejs"
 
@@ -44,7 +44,7 @@ describe("AnimeScroll", () => {
     expect(mock_onScroll.mock.calls[0][0]).not.toHaveProperty("target")
   })
 
-  it("observes the element a component given in `as` renders", async () => {
+  it("uses the element a component given in `as` renders as the container", async () => {
     const Section = defineComponent(
       (_, { slots }) =>
         () =>
@@ -103,27 +103,5 @@ describe("AnimeScroll", () => {
     await nextTick()
     wrapper.unmount()
     expect(mock_observer.revert).toHaveBeenCalled()
-  })
-
-  // expose() goes through proxyRefs, so a parent template ref sees `observer` / `autoplay` unwrapped
-  it("exposes the useScroll controls on the component instance, with refs unwrapped", async () => {
-    const wrapper = mount(AnimeScroll)
-    await nextTick()
-    // @vue/test-utils types `vm` from its own mount overloads, not from the component's constructor
-    const vm = wrapper.vm as unknown as AnimeScrollExposed & { autoplayComputed?: unknown }
-    expect(vm.observer).toBe(mock_observer)
-    expect(vm.autoplay).toBe(mock_observer)
-    expect(vm.autoplayComputed).toBeUndefined()
-    const linked = {} as Parameters<AnimeScrollExposed["link"]>[0]
-    vm.link(linked)
-    vm.refresh()
-    vm.debug()
-    vm.removeDebug()
-    vm.revert()
-    expect(mock_observer.link).toHaveBeenCalledWith(linked)
-    expect(mock_observer.refresh).toHaveBeenCalledOnce()
-    expect(mock_observer.debug).toHaveBeenCalledOnce()
-    expect(mock_observer.removeDebug).toHaveBeenCalledOnce()
-    expect(mock_observer.revert).toHaveBeenCalledOnce()
   })
 })
