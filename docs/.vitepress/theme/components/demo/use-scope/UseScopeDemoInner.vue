@@ -26,9 +26,7 @@
 
 <template>
   <div class="demo">
-    <p class="demo-mq">
-      isNarrow: <code>{{ is_narrow }}</code>
-    </p>
+    <p class="demo-mq">isNarrow: <code>{{ is_narrow }}</code></p>
     <div class="demo-stage">
       <DemoSquare ref="square" />
     </div>
