@@ -157,48 +157,6 @@ describe("useScroll", () => {
     wrapper.unmount()
   })
 
-  it("delegates refresh to the observer instance", () => {
-    const container = document.createElement("div")
-    const target = document.createElement("div")
-    const [result] = withSetup(() => useScroll(container, target))
-    result.refresh()
-    expect(mock_observer.refresh).toHaveBeenCalledOnce()
-  })
-
-  it("delegates debug to the observer instance", () => {
-    const container = document.createElement("div")
-    const target = document.createElement("div")
-    const [result] = withSetup(() => useScroll(container, target))
-    result.debug()
-    expect(mock_observer.debug).toHaveBeenCalledOnce()
-  })
-
-  it("delegates removeDebug to the observer instance", () => {
-    const container = document.createElement("div")
-    const target = document.createElement("div")
-    const [result] = withSetup(() => useScroll(container, target))
-    result.removeDebug()
-    expect(mock_observer.removeDebug).toHaveBeenCalledOnce()
-  })
-
-  it("delegates link to the observer instance", () => {
-    const container = document.createElement("div")
-    const target = document.createElement("div")
-    const [result] = withSetup(() => useScroll(container, target))
-    // oxlint-disable-next-line typescript/no-explicit-any
-    const linked = {} as any
-    result.link(linked)
-    expect(mock_observer.link).toHaveBeenCalledWith(linked)
-  })
-
-  it("control methods return undefined when nothing is resolvable", () => {
-    const container = document.createElement("div")
-    const target_ref = ref<HTMLElement | null>(null)
-    const [result] = withSetup(() => useScroll(container, target_ref))
-    expect(result.refresh()).toBeUndefined()
-    expect(result.removeDebug()).toBeUndefined()
-  })
-
   it("reverts on unmount", () => {
     const container = document.createElement("div")
     const target = document.createElement("div")

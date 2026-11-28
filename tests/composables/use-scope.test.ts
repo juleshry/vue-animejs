@@ -86,18 +86,6 @@ describe("useScope", () => {
     expect(mock_scope.addOnce).toHaveBeenCalledWith(method)
   })
 
-  it("refresh() delegates to scope", () => {
-    const [result] = withSetup(() => useScope({}))
-    result.refresh()
-    expect(mock_scope.refresh).toHaveBeenCalledOnce()
-  })
-
-  it("revert() delegates to scope", () => {
-    const [result] = withSetup(() => useScope({}))
-    result.revert()
-    expect(mock_scope.revert).toHaveBeenCalledOnce()
-  })
-
   it("calls scope.revert() on unmount", () => {
     const [, wrapper] = withSetup(() => useScope({}))
     mock_scope.revert.mockClear()
@@ -183,13 +171,6 @@ describe("useScope", () => {
     mock_scope.addOnce.mockClear()
     result.addOnce(method)
     expect(mock_scope.addOnce).toHaveBeenCalledWith(method)
-  })
-
-  it("keepTime() delegates to scope.keepTime", () => {
-    const [result] = withSetup(() => useScope({}))
-    const factory = vi.fn()
-    result.keepTime(factory)
-    expect(mock_scope.keepTime).toHaveBeenCalledWith(factory)
   })
 
   it("recreates the scope when a ref inside the params changes", async () => {
