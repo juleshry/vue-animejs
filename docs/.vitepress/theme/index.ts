@@ -29,6 +29,8 @@ import AnimeScopeDemoInner from "./components/demo/anime-scope/AnimeScopeDemoInn
 import AnimeTransitionDemo from "./components/demo/AnimeTransitionDemo.vue"
 import AnimeTransitionGroupDemo from "./components/demo/AnimeTransitionGroupDemo.vue"
 import StaggerDemo from "./components/demo/StaggerDemo.vue"
+import AnimeTextDemo from "./components/demo/AnimeTextDemo.vue"
+import AnimeScrollDemo from "./components/demo/AnimeScrollDemo.vue"
 import { demoParent } from "./demo-parents"
 import "./style.css"
 
@@ -70,5 +72,7 @@ export default {
     app.component("AnimeTransitionDemo", AnimeTransitionDemo)
     app.component("AnimeTransitionGroupDemo", AnimeTransitionGroupDemo)
     app.component("StaggerDemo", StaggerDemo)
+    app.component("AnimeTextDemo", AnimeTextDemo)
+    app.component("AnimeScrollDemo", AnimeScrollDemo)
   },
 } satisfies Theme

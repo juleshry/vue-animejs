@@ -29,3 +29,5 @@ export { AnimeScope, type AnimeScopeExposed, type AnimeScopeProps } from "./comp
 export { AnimeTransition, type AnimeTransitionProps } from "./components/anime-transition.ts"
 export { AnimeTransitionGroup, type AnimeTransitionGroupProps } from "./components/anime-transition-group.ts"
 export { stagger, type StaggerValue } from "./helpers/stagger.ts"
+export { AnimeText, type AnimeTextExposed, type AnimeTextProps } from "./components/anime-text.ts"
+export { AnimeScroll, type AnimeScrollExposed, type AnimeScrollProps } from "./components/anime-scroll.ts"
