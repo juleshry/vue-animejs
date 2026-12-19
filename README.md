@@ -109,6 +109,7 @@ useAnimate(el, { translateX: 250, duration: 800 })
 | `AnimeTransitionGroup` | Vue `<TransitionGroup>` with Anime.js enter / leave animations, staggered |
 | `AnimeText` | Splits its text into lines, words and chars, and again when the content changes |
 | `AnimeScroll` | Scroll container that drives the animations of the elements inside it |
+| `AnimeTimeline` / `AnimeTimelineItem` | Timeline built from the items in its template, in template order |
 
 **Helpers** — plain functions:
 
@@ -139,7 +140,7 @@ See the [Contributing Guide](./CONTRIBUTING.md).
 
 - [x] Add components (`AnimeLayout`, `AnimeScope`, `AnimeTransition`, `AnimeTransitionGroup`)
 - [x] More components: `AnimeText`, `AnimeScroll`
-- [ ] `AnimeTimeline` / `AnimeTimelineItem`
+- [x] `AnimeTimeline` / `AnimeTimelineItem`
 
 ## 📄 License
 

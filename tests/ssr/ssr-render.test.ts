@@ -7,6 +7,8 @@ import {
   AnimeScope,
   AnimeScroll,
   AnimeText,
+  AnimeTimeline,
+  AnimeTimelineItem,
   AnimeTransition,
   AnimeTransitionGroup,
   useAnimatable,
@@ -43,6 +45,12 @@ interface Case {
 }
 
 const box = '<div id="target"></div>'
+
+const section = defineComponent(
+  (_, { slots }) =>
+    () =>
+      h("section", slots.default?.())
+)
 const path = '<svg><path id="target" d="M0 0L10 10"></path></svg>'
 
 function withTarget(setup: (target: ReturnType<typeof useTemplateRef<HTMLElement>>) => void): Component {
@@ -257,6 +265,43 @@ const cases: Case[] = [
         () => "Hello"
       ),
     html: "<h1>Hello</h1>",
+  },
+  {
+    export: "AnimeTimeline",
+    name: "component",
+    component: () =>
+      h(AnimeTimeline, { as: "section", options: { autoplay: true } }, () => [
+        h(AnimeTimelineItem, { as: "p", params: { opacity: [0, 1], translateY: [20, 0] } }, () => "a"),
+        h(AnimeTimelineItem, { params: { opacity: 1 } }, () => "b"),
+      ]),
+    // An item's root starts from its params' starting values
+    html: '<section><p style="opacity:0;transform:translateY(20px);" data-anime-ssr="opacity,transform">a</p><div>b</div></section>',
+  },
+  {
+    export: "AnimeTimeline",
+    name: "component as root",
+    component: () =>
+      h(AnimeTimeline, { as: section }, () => h(AnimeTimelineItem, { params: { opacity: [0, 1] } }, () => "a")),
+    html: '<section><div style="opacity:0;" data-anime-ssr="opacity">a</div></section>',
+  },
+  {
+    export: "AnimeTimelineItem",
+    name: "component as root, user style",
+    component: () =>
+      h(AnimeTimeline, () =>
+        h(AnimeTimelineItem, { as: section, params: { opacity: [0, 1] }, style: { color: "red" } }, () => "a")
+      ),
+    html: '<div><section style="color:red;opacity:0;" data-anime-ssr="opacity">a</section></div>',
+  },
+  {
+    export: "AnimeTimelineItem",
+    name: "with targets",
+    // The targets aren't known on the server: nothing extra is rendered
+    component: () =>
+      h(AnimeTimeline, () =>
+        h(AnimeTimelineItem, { targets: ".dot", params: { opacity: [0, 1] } }, () => h("span", { class: "dot" }))
+      ),
+    html: '<div><div><span class="dot"></span></div></div>',
   },
   {
     export: "useTimeline",

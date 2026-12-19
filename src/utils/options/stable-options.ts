@@ -9,8 +9,21 @@ import { isSameBinding } from "./same-binding.ts"
  * @param options - Reads the prop, e.g. `() => props.options`. `undefined` gives `{}`.
  */
 export function useStableOptions<T extends object>(options: () => T | undefined): ComputedRef<T> {
+  return useStableBinding(() => options() ?? ({} as T))
+}
+
+/**
+ * A prop kept as the same value while `isSameBinding` says it's unchanged: the `useStableOptions` guard for any value,
+ * e.g. a timeline position, where an inline `:position="stagger(80)"` is a new function on every parent render.
+ *
+ * @param value - Reads the prop, e.g. `() => props.position`.
+ */
+export function useStableBinding<T>(value: () => T): ComputedRef<T> {
+  let initialized = false
   return computed<T>(previous => {
-    const next = options() ?? ({} as T)
-    return previous && isSameBinding(next, previous) ? previous : next
+    const next = value()
+    if (initialized && isSameBinding(next, previous)) return previous as T
+    initialized = true
+    return next
   })
 }

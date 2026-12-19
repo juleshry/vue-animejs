@@ -155,4 +155,28 @@ describe("watchOptions", () => {
     expect(build).toHaveBeenCalledOnce()
     expect(build).toHaveBeenCalledWith({ loop: true })
   })
+
+  describe("with a content source", () => {
+    it("builds with the options and the content, and rebuilds when the content changes", async () => {
+      const build = vi.fn()
+      const content = ref(["a"])
+      withSetup(() => watchOptions({ loop: true }, build, () => content.value))
+      expect(build).toHaveBeenCalledWith({ loop: true }, ["a"])
+      content.value = ["a", "b"]
+      await nextTick()
+      expect(build).toHaveBeenCalledTimes(2)
+      expect(build).toHaveBeenLastCalledWith({ loop: true }, ["a", "b"])
+    })
+
+    it("rebuilds once when the options and the content change in the same tick", async () => {
+      const build = vi.fn()
+      const options = ref({ loop: false })
+      const content = ref(["a"])
+      withSetup(() => watchOptions(options, build, () => content.value))
+      options.value = { loop: true }
+      content.value = ["b"]
+      await nextTick()
+      expect(build).toHaveBeenCalledTimes(2)
+    })
+  })
 })

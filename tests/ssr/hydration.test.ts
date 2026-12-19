@@ -23,6 +23,9 @@ import {
   type AnimeScrollExposed,
   AnimeText,
   type AnimeTextExposed,
+  AnimeTimeline,
+  type AnimeTimelineExposed,
+  AnimeTimelineItem,
   AnimeTransition,
   AnimeTransitionGroup,
   useAnimatable,
@@ -388,6 +391,47 @@ describe("AnimeScroll hydration", () => {
     expect(el.tagName).toBe("SECTION")
     expect(el.style.color).toBe("red")
     expect(scroll.value?.observer).toBeDefined()
+  })
+})
+
+describe("AnimeTimeline hydration", () => {
+  const params = { opacity: [0, 1], translateY: [20, 0], duration: 1000 }
+
+  it("hydrates without a mismatch warning and builds the timeline from its items", async () => {
+    const tl = ref<AnimeTimelineExposed>()
+    const error = vi.spyOn(console, "error").mockImplementation(() => {})
+    const { el, warn } = await hydrate(() =>
+      h(AnimeTimeline, { ref: tl, as: "section", options: { autoplay: false } }, () => [
+        h(AnimeTimelineItem, { as: "p", params, style: { color: "red" } }, () => "a"),
+        h(AnimeTimelineItem, { as: "p", params, position: "-=200" }, () => "b"),
+      ])
+    )
+    expect(hydrationWarnings(warn)).toEqual([])
+    expect(error).not.toHaveBeenCalled()
+    expect(el.tagName).toBe("SECTION")
+    expect(tl.value?.timeline?.duration).toBe(1800)
+    for (const p of el.querySelectorAll("p")) {
+      // Anime.js has taken over from the server style: same starting values, now its own
+      expect(p.hasAttribute(SSR_STYLE_ATTR)).toBe(false)
+      expect(p.style.opacity).toBe("0")
+      expect(p.style.transform).toBe("translateY(20px)")
+    }
+    expect(el.querySelector("p")!.style.color).toBe("red")
+  })
+
+  // Anime.js records the inline style at creation as the original that revert() restores
+  it("strips the server style before building, so revert() gives the user's own style back", async () => {
+    const tl = ref<AnimeTimelineExposed>()
+    const { el } = await hydrate(() =>
+      h(AnimeTimeline, { ref: tl, options: { autoplay: false } }, () =>
+        h(AnimeTimelineItem, { as: "p", params: { translateY: [20, 0] }, style: { opacity: 0.5 } }, () => "a")
+      )
+    )
+    tl.value!.revert()
+    const p = el.querySelector("p")!
+    expect(p.style.transform).toBe("")
+    expect(p.style.opacity).toBe("0.5")
+    expect(p.hasAttribute(SSR_STYLE_ATTR)).toBe(false)
   })
 })
 
