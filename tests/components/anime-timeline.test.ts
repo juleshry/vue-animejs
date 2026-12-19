@@ -321,6 +321,17 @@ describe("AnimeTimeline", () => {
     })
   })
 
+  it("orders the items once when they mount, not once per item", async () => {
+    const compare = vi.spyOn(Node.prototype, "compareDocumentPosition")
+    const ids = Array.from({ length: 30 }, (_, i) => `i${i}`)
+    mount(defineComponent(() => () => h(AnimeTimeline, null, () => ids.map(id => item(id)))))
+    await settle()
+    expect(addedIds()).toEqual(ids)
+    // One sort of 30 items in order is 29 comparisons; re-sorting on every registration would be about 435
+    expect(compare.mock.calls.length).toBeLessThan(60)
+    compare.mockRestore()
+  })
+
   it("adds a label right before its item, at the same position", async () => {
     mount(defineComponent(() => () => h(AnimeTimeline, null, () => [item("a", { label: "intro", position: 200 })])))
     await settle()

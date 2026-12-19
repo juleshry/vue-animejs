@@ -74,30 +74,33 @@ const registry_key: InjectionKey<TimelineItemsRegistry> = Symbol("AnimeTimeline"
  */
 export function provideTimelineItems(root: MaybeComputedElementRef): TimelineItems {
   const registered = new Set<TimelineItem>()
-  const ordered = shallowRef<OrderedItem[]>([])
+  // Bumped when an item comes or goes, or the DOM inside the root changes. The order is only checked when the timeline
+  // reads it: mounting N items sorts them once, at the build, not once per item
+  const changes = shallowRef(0)
 
-  function refresh() {
+  const ordered = computed<OrderedItem[]>(previous => {
+    void changes.value
     const next = [...registered]
       .map(item => ({ item, el: unrefElement(item.root) }))
       .filter((entry): entry is { item: TimelineItem; el: HTMLElement | SVGElement } => entry.el != null)
       .sort((a, b) => (a.el.compareDocumentPosition(b.el) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1))
       .map(({ item, el }) => ({ item, matched: matchSelector(el, item.targets()) }))
-    if (!isSameOrder(next, ordered.value)) ordered.value = next
-  }
+    return previous && isSameOrder(next, previous) ? previous : next
+  })
 
   provide(registry_key, {
     register(item) {
       registered.add(item)
-      refresh()
+      changes.value++
     },
     unregister(item) {
       registered.delete(item)
-      refresh()
+      changes.value++
     },
   })
 
   // childList only: the animation's own style writes are attribute mutations
-  useMutationObserver(root, refresh, { childList: true, subtree: true })
+  useMutationObserver(root, () => changes.value++, { childList: true, subtree: true })
 
   const content = computed<TimelineEntry[]>(previous => {
     const next = ordered.value.flatMap(({ item }) => {
