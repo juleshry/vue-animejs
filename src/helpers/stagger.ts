@@ -1,8 +1,8 @@
 import { type MaybeRefOrGetter, toValue } from "vue"
 import { stagger as animeStagger } from "animejs"
 import type { StaggerFunction, StaggerParams, TargetsArray } from "animejs"
-import { type MaybeRefOptions, resolveOptions } from "../utils/resolve-options.ts"
-import { setBindingKey } from "../utils/binding-key.ts"
+import { type MaybeRefOptions, resolveOptions } from "../utils/options/resolve-options.ts"
+import { setBindingKey } from "../utils/options/binding-key.ts"
 
 /** What `stagger()` takes as its value: a number, a unit string or a `[from, to]` range. */
 export type StaggerValue = number | string | [number, number] | [string, string]

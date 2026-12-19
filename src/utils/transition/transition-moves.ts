@@ -1,6 +1,6 @@
 import { type AnimationParams, type JSAnimation } from "animejs"
 import { type ObjectDirective, onBeforeUpdate, onUnmounted, onUpdated } from "vue"
-import { useRawAnimate } from "../composables/use-raw-animate.ts"
+import { useRawAnimate } from "../../composables/use-raw-animate.ts"
 
 /** Where an element sits in the layout, as `position: absolute` would place it. */
 interface LayoutBox {

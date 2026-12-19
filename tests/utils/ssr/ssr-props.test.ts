@@ -8,7 +8,7 @@ import {
   stripSSRProps,
   toDeclaration,
   toSSRProps,
-} from "@src/utils/ssr-props.ts"
+} from "@src/utils/ssr/ssr-props.ts"
 
 describe("toSSRProps", () => {
   it("returns the style and a marker listing its keys", () => {

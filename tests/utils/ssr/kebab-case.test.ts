@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vite-plus/test"
-import { kebabCase } from "@src/utils/kebab-case.ts"
+import { kebabCase } from "@src/utils/ssr/kebab-case.ts"
 
 describe("kebabCase", () => {
   it.each<[string, string]>([

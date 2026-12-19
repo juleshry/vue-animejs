@@ -1,9 +1,9 @@
 import { animate, svg, type AnimationParams, type DrawableSVGGeometry, type JSAnimation } from "animejs"
 import type { Directive } from "vue"
-import { deferMount } from "../utils/deferred-mount.ts"
-import { isSameBinding } from "../utils/same-binding.ts"
-import { getInitialDraw } from "../utils/initial-draw.ts"
-import { restoreUserProps, stripSSRProps, toSSRProps } from "../utils/ssr-props.ts"
+import { deferMount } from "../utils/ssr/deferred-mount.ts"
+import { isSameBinding } from "../utils/options/same-binding.ts"
+import { getInitialDraw } from "../utils/ssr/initial-draw.ts"
+import { restoreUserProps, stripSSRProps, toSSRProps } from "../utils/ssr/ssr-props.ts"
 
 interface Entry {
   drawable: DrawableSVGGeometry

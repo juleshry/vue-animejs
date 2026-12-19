@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vite-plus/test"
 import { animate, stagger, svg, type AnimationParams } from "animejs"
 import { reactive, readonly } from "vue"
-import { getDrawFrom, getInitialDraw, parseDraw } from "@src/utils/initial-draw.ts"
+import { getDrawFrom, getInitialDraw, parseDraw } from "@src/utils/ssr/initial-draw.ts"
 
 // Expected strings are what Anime.js wrote in a real browser (Chrome) for the same params.
 function drawn(dasharray: string, dashoffset: string) {

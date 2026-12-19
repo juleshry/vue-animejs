@@ -11,7 +11,7 @@ import {
   type VNodeChild,
 } from "vue"
 import { useText, type UseTextReturn } from "../composables/use-text.ts"
-import { useStableOptions } from "../utils/stable-options.ts"
+import { useStableOptions } from "../utils/options/stable-options.ts"
 
 export interface AnimeTextProps {
   /**

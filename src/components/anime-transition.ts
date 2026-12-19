@@ -1,7 +1,7 @@
 import { type AnimationParams } from "animejs"
 import { type BaseTransitionProps, defineComponent, h, type SlotsType, Transition, type VNode } from "vue"
-import { type AppearState, vAppearState } from "../utils/appear-state.ts"
-import { useTransitionAnimations, withChildDirectives } from "../utils/transition-animations.ts"
+import { type AppearState, vAppearState } from "../utils/ssr/appear-state.ts"
+import { useTransitionAnimations, withChildDirectives } from "../utils/transition/transition-animations.ts"
 
 export interface AnimeTransitionProps {
   /** Anime.js animation parameters for the entering element, e.g. `{ opacity: [0, 1], translateY: [20, 0] }`. Without it, the element enters instantly. */

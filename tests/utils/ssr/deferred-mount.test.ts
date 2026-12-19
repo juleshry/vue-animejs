@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from "vite-plus/test"
 import { type Directive, defineComponent, h, nextTick, onMounted, ref, withDirectives } from "vue"
 import { mount } from "@vue/test-utils"
-import { deferMount } from "@src/utils/deferred-mount.ts"
+import { deferMount } from "@src/utils/ssr/deferred-mount.ts"
 
 function makeDirective() {
   const run = vi.fn((_el: Element, _value: unknown) => {})

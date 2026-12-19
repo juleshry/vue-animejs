@@ -1,8 +1,8 @@
 import { svg, type DrawableSVGGeometry, type DOMTargetSelector } from "animejs"
 import { type MaybeComputedElementRef, tryOnUnmounted } from "@vueuse/core"
 import { markRaw, type MaybeRef, type MaybeRefOrGetter, shallowReadonly, type ShallowRef, shallowRef, unref } from "vue"
-import { type AnimationTargets } from "../utils/resolve-target.ts"
-import { watchTarget } from "../utils/watch-target.ts"
+import { type AnimationTargets } from "../utils/watch/resolve-target.ts"
+import { watchTarget } from "../utils/watch/watch-target.ts"
 
 export interface UseSvgDrawableReturn {
   /**

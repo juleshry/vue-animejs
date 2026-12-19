@@ -2,7 +2,14 @@ import { describe, it, expect } from "vite-plus/test"
 import { animate, stagger, type AnimationParams } from "animejs"
 import { reactive, ref } from "vue"
 import { stagger as ourStagger } from "@src/helpers/stagger.ts"
-import { asPrimitive, getFrom, getInitialStyle, isNumeric, transformUnit, withUnit } from "@src/utils/initial-style.ts"
+import {
+  asPrimitive,
+  getFrom,
+  getInitialStyle,
+  isNumeric,
+  transformUnit,
+  withUnit,
+} from "@src/utils/ssr/initial-style.ts"
 
 describe("getInitialStyle", () => {
   it("returns nothing without params", () => {

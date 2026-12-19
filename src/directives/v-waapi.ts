@@ -1,9 +1,9 @@
 import { waapi, type WAAPIAnimationParams, type WAAPIAnimation } from "animejs"
 import type { Directive } from "vue"
-import { deferMount } from "../utils/deferred-mount.ts"
-import { isSameBinding } from "../utils/same-binding.ts"
-import { getInitialStyle } from "../utils/initial-style.ts"
-import { stripSSRProps, toSSRProps } from "../utils/ssr-props.ts"
+import { deferMount } from "../utils/ssr/deferred-mount.ts"
+import { isSameBinding } from "../utils/options/same-binding.ts"
+import { getInitialStyle } from "../utils/ssr/initial-style.ts"
+import { stripSSRProps, toSSRProps } from "../utils/ssr/ssr-props.ts"
 
 interface Entry {
   animation: WAAPIAnimation

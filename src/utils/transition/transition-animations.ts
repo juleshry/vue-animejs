@@ -16,7 +16,7 @@ import {
   type VNode,
   withDirectives,
 } from "vue"
-import { useRawAnimate } from "../composables/use-raw-animate.ts"
+import { useRawAnimate } from "../../composables/use-raw-animate.ts"
 
 /** The Anime.js animations a transition component plays on its children. */
 export interface TransitionAnimations {

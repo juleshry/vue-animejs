@@ -7,9 +7,9 @@ import {
   type TextSplitterParams,
 } from "animejs"
 import type { Directive } from "vue"
-import { deferMount } from "../utils/deferred-mount.ts"
-import { isSameBinding } from "../utils/same-binding.ts"
-import { stripSSRProps, toSSRProps } from "../utils/ssr-props.ts"
+import { deferMount } from "../utils/ssr/deferred-mount.ts"
+import { isSameBinding } from "../utils/options/same-binding.ts"
+import { stripSSRProps, toSSRProps } from "../utils/ssr/ssr-props.ts"
 
 export interface VTextSplitValue extends TextSplitterParams {
   animation?: AnimationParams

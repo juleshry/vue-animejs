@@ -10,7 +10,7 @@ import {
   type VNode,
 } from "vue"
 import { useScroll, type UseScrollReturn } from "../composables/use-scroll.ts"
-import { useStableOptions } from "../utils/stable-options.ts"
+import { useStableOptions } from "../utils/options/stable-options.ts"
 
 export interface AnimeScrollProps {
   /**

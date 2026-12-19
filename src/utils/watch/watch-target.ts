@@ -2,7 +2,7 @@ import { computed, isRef, type MaybeRefOrGetter, watch, type WatchHandle } from 
 import { tryOnMounted } from "@vueuse/core"
 import { type TargetsParam } from "animejs"
 import { type AnimationTargets, resolveTarget } from "./resolve-target.ts"
-import { type MaybeRefOptions, resolveOptions } from "./resolve-options.ts"
+import { type MaybeRefOptions, resolveOptions } from "../options/resolve-options.ts"
 
 /**
  * Calls `build` with the resolved target and options once the component has mounted, then again

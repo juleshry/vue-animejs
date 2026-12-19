@@ -1,9 +1,9 @@
 import { describe, it, expect } from "vite-plus/test"
 import { reactive, ref } from "vue"
 import { stagger as animeStagger } from "animejs"
-import { isSameBinding } from "@src/utils/same-binding.ts"
+import { isSameBinding } from "@src/utils/options/same-binding.ts"
 import { stagger } from "@src/helpers/stagger.ts"
-import { setBindingKey } from "@src/utils/binding-key.ts"
+import { setBindingKey } from "@src/utils/options/binding-key.ts"
 
 describe("isSameBinding", () => {
   it("treats equal primitives as the same, NaN included", () => {

@@ -1,8 +1,8 @@
 import { type AnimationParams } from "animejs"
 import { defineComponent, type DirectiveArguments, h, nextTick, type SlotsType, TransitionGroup, type VNode } from "vue"
-import { type AppearState, vAppearState } from "../utils/appear-state.ts"
-import { useTransitionAnimations, withChildDirectives } from "../utils/transition-animations.ts"
-import { useTransitionMoves } from "../utils/transition-moves.ts"
+import { type AppearState, vAppearState } from "../utils/ssr/appear-state.ts"
+import { useTransitionAnimations, withChildDirectives } from "../utils/transition/transition-animations.ts"
+import { useTransitionMoves } from "../utils/transition/transition-moves.ts"
 
 export interface AnimeTransitionGroupProps {
   /** The element rendered around the children, e.g. `"ul"`. Without it, the children are rendered without a wrapper, as with `<TransitionGroup>`. */

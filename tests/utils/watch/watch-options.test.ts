@@ -1,8 +1,8 @@
 import { describe, it, expect, vi } from "vite-plus/test"
 import { computed, defineComponent, h, nextTick, onMounted, reactive, ref } from "vue"
 import { mount } from "@vue/test-utils"
-import { watchOptions } from "@src/utils/watch-options.ts"
-import { renderSSR, withSetup } from "../utils"
+import { watchOptions } from "@src/utils/watch/watch-options.ts"
+import { renderSSR, withSetup } from "../../utils"
 
 describe("watchOptions", () => {
   it("builds once on mount, not during setup()", () => {

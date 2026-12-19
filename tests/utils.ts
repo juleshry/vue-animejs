@@ -12,7 +12,7 @@ import {
 } from "vue"
 import { mount, type VueWrapper } from "@vue/test-utils"
 import { renderToString } from "@vue/server-renderer"
-import { type AnimationTargets } from "@src/utils/resolve-target.ts"
+import { type AnimationTargets } from "@src/utils/watch/resolve-target.ts"
 
 /** The forms a composable target can take when it points into the component's own template. */
 export type TargetForm = "selector" | "template ref" | "getter" | "array of template refs"

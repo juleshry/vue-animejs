@@ -1,8 +1,8 @@
 import { describe, it, expect, vi } from "vite-plus/test"
 import { defineComponent, h, nextTick, onMounted, reactive, ref, shallowRef, useTemplateRef } from "vue"
 import { mount } from "@vue/test-utils"
-import { watchTarget } from "@src/utils/watch-target.ts"
-import { mountWithTarget, type TargetForm, withSetup } from "../utils"
+import { watchTarget } from "@src/utils/watch/watch-target.ts"
+import { mountWithTarget, type TargetForm, withSetup } from "../../utils"
 
 const forms: TargetForm[] = ["selector", "template ref", "getter", "array of template refs"]
 

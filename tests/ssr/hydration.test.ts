@@ -38,9 +38,9 @@ import {
   vTextSplit,
   vWaapi,
 } from "@lib"
-import { type AnimationTargets } from "@src/utils/resolve-target.ts"
-import { getInitialStyle } from "@src/utils/initial-style.ts"
-import { SSR_ATTRS_ATTR, SSR_STYLE_ATTR, toSSRProps } from "@src/utils/ssr-props.ts"
+import { type AnimationTargets } from "@src/utils/watch/resolve-target.ts"
+import { getInitialStyle } from "@src/utils/ssr/initial-style.ts"
+import { SSR_ATTRS_ATTR, SSR_STYLE_ATTR, toSSRProps } from "@src/utils/ssr/ssr-props.ts"
 import { targetComponent, type TargetForm } from "../utils"
 
 // Real animejs, real hydration: server-render, put the HTML in the DOM, then hydrate over it.
