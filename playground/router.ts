@@ -26,6 +26,7 @@ import AnimeTransitionGroupSection from "./pages/components/AnimeTransitionGroup
 import StaggerSection from "./pages/helpers/StaggerSection.vue"
 import AnimeTextSection from "./pages/components/AnimeTextSection.vue"
 import AnimeScrollSection from "./pages/components/AnimeScrollSection.vue"
+import AnimeTimelineSection from "./pages/components/AnimeTimelineSection.vue"
 
 export const composable_routes = [
   {
@@ -153,6 +154,11 @@ export const component_routes = [
     path: "/components/anime-scroll",
     component: AnimeScrollSection,
     meta: { label: "AnimeScroll", description: "Scroll container driving the animations inside it" },
+  },
+  {
+    path: "/components/anime-timeline",
+    component: AnimeTimelineSection,
+    meta: { label: "AnimeTimeline", description: "Timeline built from the items in its template" },
   },
 ]
 

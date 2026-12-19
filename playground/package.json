@@ -3,17 +3,17 @@
     "playground:dev": "vp dev"
   },
   "dependencies": {
-    "@vitejs/plugin-vue": "^6.0.9",
+    "@vitejs/plugin-vue": "^6.1.2",
     "animejs": "^4.5.0",
-    "vite": "npm:@voidzero-dev/vite-plus-core@8.3.8001",
-    "vite-plus": "1.8.0",
-    "vue": "^3.5.42",
+    "vite": "npm:@voidzero-dev/vite-plus-core@8.4.4001",
+    "vite-plus": "1.11.1",
+    "vue": "^3.5.48",
     "vue-router": "^5.3.1"
   },
   "devDependencies": {
-    "@types/node": "^26.6.0"
+    "@types/node": "^26.6.12"
   },
   "overrides": {
-    "vite": "npm:@voidzero-dev/vite-plus-core@8.3.8001"
+    "vite": "npm:@voidzero-dev/vite-plus-core@8.4.4001"
   }
 }

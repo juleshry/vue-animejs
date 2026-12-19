@@ -18,6 +18,8 @@ import {
   AnimeScope,
   AnimeScroll,
   AnimeText,
+  AnimeTimeline,
+  AnimeTimelineItem,
   AnimeTransition,
   AnimeTransitionGroup,
   useAnimatable,
@@ -150,6 +152,13 @@ describe("SSR safety", () => {
     const result = await renderSSR(() => useTimeline({ autoplay: true }))
     expect(mock_createTimeline).not.toHaveBeenCalled()
     expect(result.timeline.value).toBeUndefined()
+  })
+
+  it("AnimeTimeline does not create a timeline during SSR", async () => {
+    await renderSSRApp(() =>
+      h(AnimeTimeline, { options: { autoplay: true } }, () => h(AnimeTimelineItem, { params: { opacity: [0, 1] } }))
+    )
+    expect(mock_createTimeline).not.toHaveBeenCalled()
   })
 
   it("AnimeScope does not create a scope during SSR", async () => {

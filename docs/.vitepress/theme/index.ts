@@ -31,6 +31,7 @@ import AnimeTransitionGroupDemo from "./components/demo/AnimeTransitionGroupDemo
 import StaggerDemo from "./components/demo/StaggerDemo.vue"
 import AnimeTextDemo from "./components/demo/AnimeTextDemo.vue"
 import AnimeScrollDemo from "./components/demo/AnimeScrollDemo.vue"
+import AnimeTimelineDemo from "./components/demo/AnimeTimelineDemo.vue"
 import { demoParent } from "./demo-parents"
 import "./style.css"
 
@@ -74,5 +75,6 @@ export default {
     app.component("StaggerDemo", StaggerDemo)
     app.component("AnimeTextDemo", AnimeTextDemo)
     app.component("AnimeScrollDemo", AnimeScrollDemo)
+    app.component("AnimeTimelineDemo", AnimeTimelineDemo)
   },
 } satisfies Theme

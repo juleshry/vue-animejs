@@ -259,6 +259,8 @@ async function shuffle() {
 | **Directive** | The animation lives on one element and can be written inline, with no control from script |
 | **Component** | The animation needs an element of its own (a container whose children are animated) and you'd rather not wire up a template ref |
 
+A timeline is the one case with both: [`useTimeline`](/composables/use-timeline) builds it in code from template refs, [`AnimeTimeline`](/components/anime-timeline) from items in the template, ordered as they appear there.
+
 ## Returned Values
 
 Each composable returns a plain object with reactive refs and control functions. Destructure only what you need:
