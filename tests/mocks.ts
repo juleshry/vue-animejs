@@ -73,6 +73,8 @@ export function makeTimelineMock() {
     seek: vi.fn().mockReturnThis(),
     stretch: vi.fn().mockReturnThis(),
     refresh: vi.fn().mockReturnThis(),
+    // A callback option, a no-op by default
+    onUpdate: vi.fn(),
   }
 }
 

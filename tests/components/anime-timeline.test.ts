@@ -234,14 +234,16 @@ describe("AnimeTimeline", () => {
       return show
     }
 
-    it("keeps the time and pause state, with callbacks muted", async () => {
+    it("keeps the time and pause state, with callbacks muted but one onUpdate", async () => {
       const show = await mountWithToggle()
       Object.assign(last(), { currentTime: 400, paused: true })
       show.value = true
       await settle()
       expect(last().seek).toHaveBeenCalledWith(400, true)
-      expect(last().pause).toHaveBeenCalled()
+      expect(last().paused).toBe(true)
+      expect(last().pause).not.toHaveBeenCalled()
       expect(last().resume).not.toHaveBeenCalled()
+      expect(last().onUpdate).toHaveBeenCalledOnce()
     })
 
     it("keeps playing a timeline that was playing", async () => {
@@ -283,7 +285,7 @@ describe("AnimeTimeline", () => {
       Object.assign(last(), { currentTime: 1000, paused: true, completed: true })
       show.value = true
       await settle()
-      expect(last().pause).toHaveBeenCalled()
+      expect(last().paused).toBe(true)
       expect(last().resume).not.toHaveBeenCalled()
     })
 

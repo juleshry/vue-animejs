@@ -85,6 +85,18 @@ const tags = ref(["vue", "anime.js", "timeline"])
 </template>
 ```
 
+::: tip Server-rendered pages
+An item with `targets` gets no starting style from the server: the server can't know what a selector or a ref will match, so its targets show their final state until the page hydrates. Give them their starting state in CSS, matching the `from` values of `params`:
+
+```css
+ul li {
+  opacity: 0;
+}
+```
+
+Keep explicit `[from, to]` values in `params`: the animation then doesn't depend on the CSS, and only the first paint does. `revert()` puts the targets back to that CSS state.
+:::
+
 ### Dynamic items
 
 Items can come and go with `v-if` and `v-for`, or move in a keyed `v-for`: the timeline is rebuilt in the new order and **keeps its time and play state**. A paused timeline stays where it was; a playing one keeps playing from the same time. A looping one stays in the same iteration, at the same point in it, and a reversed one keeps playing backwards. A completed timeline plays on into what was added past its old end, so a new item at the end animates in without replaying the others.
@@ -237,9 +249,9 @@ See [`useTimeline`](/composables/use-timeline#type-declarations) for `UseTimelin
 
 ## Reactivity & Lifecycle Behavior
 
-- The timeline is created once the component has **mounted**, after every item inside it, so nothing runs during SSR. Each item's root renders its `params`' starting values on the server (`[from, to]` and `{ from }` values only, as with [`v-animate`](/directives/v-animate)), and once the timeline is built every item holds its starting values until its turn, so nothing flashes its final state. An item with `targets` renders nothing extra on the server.
+- The timeline is created once the component has **mounted**, after every item inside it, so nothing runs during SSR. Each item's root renders its `params`' starting values on the server (`[from, to]` and `{ from }` values only, as with [`v-animate`](/directives/v-animate)), and once the timeline is built every item holds its starting values until its turn, so nothing flashes its final state. An item with `targets` renders nothing extra on the server: give its targets a CSS starting state (see [Staggering several elements](#staggering-several-elements)).
 - Items are ordered by **where their root elements are in the document**, not by when they mounted: a `v-if` item in the middle, a reordered keyed `v-for`, and items inside other components all land where the template puts them.
-- The timeline is **rebuilt** when an item is added, removed or moved, when an item's `params`, `position`, `label` or `targets` change content, or when what a selector `targets` matches changes. It keeps its time and play state; a completed timeline plays on into what was added past its end.
+- The timeline is **rebuilt** when an item is added, removed or moved, when an item's `params`, `position`, `label` or `targets` change content, or when what a selector `targets` matches changes. It keeps its time and play state; a completed timeline plays on into what was added past its end. Restoring the time fires no callback (`onBegin`, `onComplete`, `onPause`, … aren't replayed), except `onUpdate`, once, since `duration` and `progress` may have changed.
 - If `options` changes content, the current timeline is **reverted** and a fresh one is created (`autoplay` applies again).
 - An item whose targets aren't there yet (an empty template ref, a selector that matches nothing) is left out until they are.
 - On **unmount**, the timeline is cancelled automatically.

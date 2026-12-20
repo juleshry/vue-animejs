@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vite-plus/test"
+import { describe, it, expect, vi } from "vite-plus/test"
 import { defineComponent, h, nextTick, ref } from "vue"
 import { mount } from "@vue/test-utils"
 import { createTimeline } from "animejs"
@@ -190,5 +190,37 @@ describe("AnimeTimeline with real Anime.js", () => {
       expect(style()).toBe(drawn)
       wrapper.unmount()
     })
+  })
+
+  it("fires onUpdate once, and no onPause, when a rebuild restores a paused timeline", async () => {
+    const ids = ref(["a"])
+    const tl = ref<AnimeTimelineExposed>()
+    const callbacks = { onUpdate: vi.fn(), onPause: vi.fn(), onBegin: vi.fn(), onComplete: vi.fn() }
+    const wrapper = mount(
+      defineComponent(
+        () => () =>
+          h(AnimeTimeline, { ref: tl, options: callbacks }, () =>
+            ids.value.map(id => h(AnimeTimelineItem, { id, key: id, params: { opacity: [0, 1], duration: 500 } }))
+          )
+      ),
+      { attachTo: document.body }
+    )
+    await settle()
+    tl.value!.seek(200)
+    tl.value!.pause()
+    for (const callback of Object.values(callbacks)) callback.mockClear()
+
+    ids.value = ["a", "b"]
+    await settle()
+    const timeline = tl.value!.timeline!
+    expect(timeline.paused).toBe(true)
+    // The new timeline, at the restored time and new progress
+    expect(callbacks.onUpdate).toHaveBeenCalledOnce()
+    expect(callbacks.onUpdate).toHaveBeenCalledWith(timeline)
+    expect(timeline.progress).toBe(0.2)
+    expect(callbacks.onPause).not.toHaveBeenCalled()
+    expect(callbacks.onBegin).not.toHaveBeenCalled()
+    expect(callbacks.onComplete).not.toHaveBeenCalled()
+    wrapper.unmount()
   })
 })

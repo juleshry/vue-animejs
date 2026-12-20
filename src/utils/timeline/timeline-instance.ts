@@ -128,8 +128,12 @@ function restorePlayback(instance: Timeline, state: PlaybackState) {
   )
   void instance.seek(time, true)
   const has_more = state.completed && time < instance.duration
-  if (state.paused && !has_more) void instance.pause()
+  // Not `pause()`: it would fire `onPause` for a pause made on the old timeline. It sets nothing else
+  if (state.paused && !has_more) instance.paused = true
   else void instance.resume()
+  // The seek is muted (no `onBegin` / `onComplete` replayed), but the duration and progress may have changed: once, so
+  // what `onUpdate` syncs (a scrubber, a progress bar) doesn't wait for the next frame, or for playback while paused
+  instance.onUpdate(instance)
 }
 
 // As Anime.js renders it: reversed, or in an odd iteration of an `alternate` loop, but not both
