@@ -1,8 +1,7 @@
-import { markRaw, type MaybeRefOrGetter, shallowReadonly, type ShallowRef, shallowRef } from "vue"
+import { type MaybeRefOrGetter, type ShallowRef } from "vue"
 import {
   type AnimationParams,
   type Callback,
-  createTimeline,
   type StaggerFunction,
   type Tickable,
   type Timeline,
@@ -10,9 +9,8 @@ import {
   type TimelinePosition,
   type Timer,
 } from "animejs"
-import { tryOnUnmounted } from "@vueuse/core"
 import { type AnimationTargets, resolveTarget } from "../utils/watch/resolve-target.ts"
-import { watchOptions } from "../utils/watch/watch-options.ts"
+import { useTimelineInstance } from "../utils/timeline/timeline-instance.ts"
 import { type MaybeRefOptions, resolveOptions } from "../utils/options/resolve-options.ts"
 
 /**
@@ -101,18 +99,14 @@ export function useTimeline(options: MaybeRefOrGetter<MaybeRefOptions<TimelinePa
   // Every call that builds the timeline's content, in order, so a re-created timeline gets it all back
   const queue: ((instance: Timeline) => Timeline)[] = []
 
-  const timeline = shallowRef<Timeline>()
-
-  const { stop } = watchOptions(options, opt => {
-    revert()
-    timeline.value = markRaw(createTimeline(opt))
-    for (const apply of queue) apply(timeline.value)
-  })
-
-  tryOnUnmounted(() => {
-    stop()
-    cancel()
-  })
+  const playback = useTimelineInstance(
+    options,
+    () => queue,
+    instance => {
+      for (const apply of queue) apply(instance)
+    }
+  )
+  const { timeline } = playback
 
   /** Records `apply` for replay, and runs it now if the timeline exists. */
   function enqueue(apply: (instance: Timeline) => Timeline): Timeline | undefined {
@@ -171,83 +165,5 @@ export function useTimeline(options: MaybeRefOrGetter<MaybeRefOptions<TimelinePa
     return enqueue(instance => instance.call(callback, position))
   }
 
-  function init(internalRender?: boolean) {
-    return timeline.value?.init(internalRender)
-  }
-
-  function play() {
-    return timeline.value?.play()
-  }
-
-  function reverse() {
-    return timeline.value?.reverse()
-  }
-
-  function pause() {
-    return timeline.value?.pause()
-  }
-
-  function restart() {
-    return timeline.value?.restart()
-  }
-
-  function alternate() {
-    return timeline.value?.alternate()
-  }
-
-  function resume() {
-    return timeline.value?.resume()
-  }
-
-  function complete() {
-    return timeline.value?.complete()
-  }
-
-  function reset(softReset?: boolean) {
-    return timeline.value?.reset(softReset)
-  }
-
-  function cancel() {
-    return timeline.value?.cancel()
-  }
-
-  function revert() {
-    return timeline.value?.revert()
-  }
-
-  function seek(time: number, muteCallbacks?: boolean | number, internalRender?: boolean | number) {
-    return timeline.value?.seek(time, muteCallbacks, internalRender)
-  }
-
-  function stretch(newDuration: number) {
-    return timeline.value?.stretch(newDuration)
-  }
-
-  function refresh() {
-    return timeline.value?.refresh()
-  }
-
-  return {
-    timeline: shallowReadonly(timeline),
-    add,
-    set,
-    sync,
-    label,
-    remove,
-    call,
-    init,
-    play,
-    reverse,
-    pause,
-    restart,
-    alternate,
-    resume,
-    complete,
-    reset,
-    cancel,
-    revert,
-    seek,
-    stretch,
-    refresh,
-  }
+  return { ...playback, add, set, sync, label, remove, call }
 }

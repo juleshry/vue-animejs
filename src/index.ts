@@ -31,3 +31,5 @@ export { AnimeTransitionGroup, type AnimeTransitionGroupProps } from "./componen
 export { stagger, type StaggerValue } from "./helpers/stagger.ts"
 export { AnimeText, type AnimeTextExposed, type AnimeTextProps } from "./components/anime-text.ts"
 export { AnimeScroll, type AnimeScrollExposed, type AnimeScrollProps } from "./components/anime-scroll.ts"
+export { AnimeTimeline, type AnimeTimelineExposed, type AnimeTimelineProps } from "./components/anime-timeline.ts"
+export { AnimeTimelineItem, type AnimeTimelineItemProps } from "./components/anime-timeline-item.ts"

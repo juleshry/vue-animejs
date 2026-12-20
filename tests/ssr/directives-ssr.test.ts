@@ -67,15 +67,15 @@ describe("vSvgDrawable server state", () => {
     expect(html).not.toContain('pathLength="1"')
   })
 
-  // Compiled templates render `pathlength` lowercased; the HTML parser adjusts it back to `pathLength`
-  // inside <svg> (checked in Chrome), so the marker's camelCase name still matches on the client.
+  // Compiled templates keep `pathLength` camelCased since Vue 3.5.48 (lowercased before). Either way the HTML parser
+  // reads it as `pathLength` inside <svg> (checked in Chrome), so the marker's camelCase name matches on the client.
   it("renders the starting draw state from a compiled template", async () => {
     const component = defineComponent({
       directives: { drawable: vSvgDrawable },
       template: `<svg><path d="M0 0L10 10" v-drawable="{ draw: ['0 1', '0 0'] }" /></svg>`,
     })
     await expect(renderSSRApp(component)).resolves.toBe(
-      '<svg><path d="M0 0L10 10" pathlength="1000" stroke-dasharray="1000 0" stroke-dashoffset="0" data-anime-ssr-attrs="pathLength,stroke-dasharray,stroke-dashoffset"></path></svg>'
+      '<svg><path d="M0 0L10 10" pathLength="1000" stroke-dasharray="1000 0" stroke-dashoffset="0" data-anime-ssr-attrs="pathLength,stroke-dasharray,stroke-dashoffset"></path></svg>'
     )
   })
 })

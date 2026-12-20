@@ -150,6 +150,7 @@ export default defineConfig({
           { text: "AnimeTransitionGroup", link: "/components/anime-transition-group" },
           { text: "AnimeText", link: "/components/anime-text" },
           { text: "AnimeScroll", link: "/components/anime-scroll" },
+          { text: "AnimeTimeline", link: "/components/anime-timeline" },
         ],
       },
       {

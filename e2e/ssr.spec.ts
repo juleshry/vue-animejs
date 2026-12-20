@@ -42,7 +42,7 @@ function computed(page: Page, property: string, selector = TARGET): Promise<stri
 test.describe("server paint (JavaScript disabled)", () => {
   test.use({ javaScriptEnabled: false })
 
-  for (const name of ["v-animate", "v-waapi", "anime-transition", "anime-transition-group"]) {
+  for (const name of ["v-animate", "v-waapi", "anime-transition", "anime-transition-group", "anime-timeline"]) {
     test(`${name} renders the animation's from state`, async ({ page }) => {
       await page.goto(`/${name}`)
       await expect.poll(() => computed(page, "opacity")).toBe("0")
@@ -135,6 +135,34 @@ test.describe("anime-transition with appear", () => {
     await page.locator("[data-test=toggle]").click()
     await expect(page.locator(TARGET)).toHaveCount(1)
     await expect.poll(() => computed(page, "opacity")).toBe("1")
+  })
+})
+
+// The target is the timeline's second item: it starts once the first one is done, so it must hold its starting
+// values from the server paint until then, through hydration and the timeline's creation
+test.describe("anime-timeline", () => {
+  test("hydrates without warnings and never flashes an item's final state before its turn", async ({ page }) => {
+    const log = await open(page, "anime-timeline")
+    // Until the item has animated, not just until it shows opacity 1: a flash shows 1 first, then drops back to 0
+    await expect
+      .poll(async () => (await getFrames(page)).some(frame => frame.hydrated && frame.opacity > 0 && frame.opacity < 1))
+      .toBe(true)
+    await expect.poll(() => computed(page, "opacity")).toBe("1")
+    const frames = await getFrames(page)
+
+    expect(log.hydrationWarnings).toEqual([])
+    expect(log.errors).toEqual([])
+    expect(
+      frames.some(frame => !frame.hydrated),
+      "a frame painted before hydration"
+    ).toBe(true)
+    for (const frame of frames.filter(frame => !frame.hydrated)) {
+      expect(frame).toMatchObject({ opacity: 0, translateY: 20 })
+    }
+    expect(isNonDecreasing(frames.map(frame => frame.opacity))).toBe(true)
+    expect(isNonDecreasing(frames.map(frame => -frame.translateY))).toBe(true)
+    await expect(page.locator(TARGET)).not.toHaveAttribute("data-anime-ssr")
+    expect(await computed(page, "color")).toBe("rgb(255, 0, 0)")
   })
 })
 

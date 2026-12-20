@@ -76,9 +76,9 @@ describe("useScroll", () => {
     const target = document.createElement("div")
     const [result] = withSetup(() => useScroll(container, target))
 
-    void result.observer.value
-    void result.observer.value
-    void result.autoplay.value
+    const observer = result.observer.value
+    expect(result.observer.value).toBe(observer)
+    expect(result.autoplay.value).toBe(observer)
 
     expect(mock_onScroll).toHaveBeenCalledOnce()
   })
@@ -161,7 +161,7 @@ describe("useScroll", () => {
     const container = document.createElement("div")
     const target = document.createElement("div")
     const [result, wrapper] = withSetup(() => useScroll(container, target))
-    void result.observer.value
+    expect(result.observer.value).toBeDefined()
     mock_observer.revert.mockClear()
     wrapper.unmount()
     expect(mock_observer.revert).toHaveBeenCalled()

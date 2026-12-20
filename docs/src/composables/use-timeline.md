@@ -230,6 +230,10 @@ onMounted(() => {
 ```
 :::
 
+::: tip
+To build the timeline from the template instead, one item per animation in template order, use [`AnimeTimeline`](/components/anime-timeline).
+:::
+
 ::: warning
 `timeline` is a readonly shallow ref. Do not mutate the Anime.js instance directly — use the returned control methods instead.
 :::
