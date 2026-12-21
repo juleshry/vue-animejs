@@ -10,6 +10,10 @@ interface LayoutBox {
   height: number
 }
 
+/** The inline styles leave() writes to take an element out of the layout, and restore() puts back. */
+const frozen_properties = ["position", "left", "top", "width", "height", "margin", "boxSizing"] as const
+type FrozenProperty = (typeof frozen_properties)[number]
+
 /** A move running on an element: the offset it animates down to 0, written to the element's `translate`. */
 interface Move {
   offset: { x: number; y: number }
@@ -42,8 +46,9 @@ export interface TransitionMoves {
  */
 export function useTransitionMoves(params: () => AnimationParams | false): TransitionMoves {
   const elements = new Set<Element>()
-  // A leaving element's inline style before it was taken out of the layout (weak: Vue removes it once it has left)
-  const leaving = new WeakMap<Element, string>()
+  // A leaving element's own values for the properties leave() writes, to put back once it has left (weak: Vue removes
+  // the element once it has left, unless it's a `v-show` one)
+  const leaving = new WeakMap<Element, Record<FrozenProperty, string>>()
   const moving = new Map<Element, Move>()
   // Where each child was on screen before the update, to animate it from there. Only set during an update: a leave
   // outside of one (a `v-show` in a child component) measures the element where it is
@@ -57,7 +62,9 @@ export function useTransitionMoves(params: () => AnimationParams | false): Trans
     boxes = new Map()
     if (params() === false) return
     for (const el of elements) {
-      if (leaving.has(el)) continue
+      // A hidden `v-show` child has no box: measured, it would be at (0, 0) and move in from there once shown again.
+      // Left out, it enters like a newly mounted one
+      if (leaving.has(el) || el.getClientRects().length === 0) continue
       before.set(el, el.getBoundingClientRect())
       if (el instanceof HTMLElement) boxes.set(el, layoutBox(el))
     }
@@ -120,8 +127,7 @@ export function useTransitionMoves(params: () => AnimationParams | false): Trans
     if (params() === false || !(el instanceof HTMLElement)) return
     const rect = before.get(el) ?? el.getBoundingClientRect()
     const box = boxes.get(el) ?? layoutBox(el)
-    leaving.set(el, el.style.cssText)
-    Object.assign(el.style, {
+    const frozen: Record<FrozenProperty, string> = {
       position: "absolute",
       left: `${box.left}px`,
       top: `${box.top}px`,
@@ -129,7 +135,9 @@ export function useTransitionMoves(params: () => AnimationParams | false): Trans
       height: `${box.height}px`,
       margin: "0",
       boxSizing: "border-box",
-    })
+    }
+    leaving.set(el, pick(el.style, frozen_properties))
+    Object.assign(el.style, frozen)
     // The offsets are relative to the offsetParent, but a closer transformed (or filtered, contained, ...) ancestor
     // can be the containing block instead: correct by however far the element landed from where it was
     const now = el.getBoundingClientRect()
@@ -138,21 +146,43 @@ export function useTransitionMoves(params: () => AnimationParams | false): Trans
   }
 
   function restore(el: Element) {
-    const style = leaving.get(el)
-    if (style === undefined) return
+    const own = leaving.get(el)
+    if (own === undefined) return
     leaving.delete(el)
     if (!(el instanceof HTMLElement)) return
-    // A move may still be running (or have ended) since: keep its translate
-    const translate = el.style.translate
-    el.style.cssText = style
-    el.style.translate = translate
+    // Only what leave() wrote: anything else (a style Vue patched during the leave, a move's translate) stays
+    Object.assign(el.style, own)
   }
 
   return { vTrack, leave, restore }
 }
 
 // offsetLeft / offsetTop are relative to the containing block an absolutely positioned element would usually use, and
-// ignore transforms (an enter still running), as do offsetWidth / offsetHeight
+// ignore transforms (an enter still running). The size comes from the computed style, which ignores them too, but
+// unlike offsetWidth / offsetHeight isn't rounded: a fluid child frozen 0.3px narrower could wrap onto another line
 function layoutBox(el: HTMLElement): LayoutBox {
-  return { left: el.offsetLeft, top: el.offsetTop, width: el.offsetWidth, height: el.offsetHeight }
+  const style = getComputedStyle(el)
+  return {
+    left: el.offsetLeft,
+    top: el.offsetTop,
+    width: borderBoxSize(style, "width") ?? el.offsetWidth,
+    height: borderBoxSize(style, "height") ?? el.offsetHeight,
+  }
+}
+
+// The border-box size along one axis, as `box-sizing: border-box` freezes it, or undefined when the computed size
+// isn't a length (e.g. `auto` on an inline element)
+function borderBoxSize(style: CSSStyleDeclaration, axis: "width" | "height"): number | undefined {
+  const size = parseFloat(style[axis])
+  if (Number.isNaN(size)) return undefined
+  if (style.boxSizing === "border-box") return size
+  const extra =
+    axis === "width"
+      ? [style.paddingLeft, style.paddingRight, style.borderLeftWidth, style.borderRightWidth]
+      : [style.paddingTop, style.paddingBottom, style.borderTopWidth, style.borderBottomWidth]
+  return extra.reduce((sum, value) => sum + (parseFloat(value) || 0), size)
+}
+
+function pick(style: CSSStyleDeclaration, keys: readonly FrozenProperty[]): Record<FrozenProperty, string> {
+  return Object.fromEntries(keys.map(key => [key, style[key]])) as Record<FrozenProperty, string>
 }
