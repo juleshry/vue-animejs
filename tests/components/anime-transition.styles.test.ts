@@ -89,4 +89,44 @@ describe("AnimeTransition with real Anime.js", () => {
     expect(element().style.display).toBe("none")
     expect(element().style.opacity).toBe("")
   })
+
+  // Regression: Anime.js records an element's inline value as the original when an animation is created, so an
+  // animation created after an interrupted one took the interrupted one's mid-way value as the original, and put it
+  // back on completion: the element stayed at half opacity for good
+  it.each([
+    ["no inline style", undefined, ""],
+    ["its own inline style", "0.3", "0.3"],
+  ])("puts back the element's original style after an interrupted chain (%s)", async (_, own, expected) => {
+    const show = ref(true)
+    mount(
+      defineComponent(
+        () => () =>
+          h(
+            AnimeTransition,
+            {
+              enter: { opacity: [0, 1], duration: 300, ease: "linear" },
+              leave: { opacity: 0, duration: 300, ease: "linear" },
+            },
+            () => withDirectives(h("p", { id: "t", style: own ? { opacity: own } : undefined }), [[vShow, show.value]])
+          )
+      ),
+      { global: { stubs: { transition: false } }, attachTo: document.body }
+    )
+    show.value = false
+    await nextTick()
+    animation(0).complete()
+    show.value = true
+    await nextTick()
+    animation(1).seek(150)
+    expect(element().style.opacity).toBe("0.5")
+    // Interrupts the enter mid-way: the leave starts from 0.5
+    show.value = false
+    await nextTick()
+    animation(2).complete()
+    expect(element().style.opacity).toBe(expected)
+    show.value = true
+    await nextTick()
+    animation(3).complete()
+    expect(element().style.opacity).toBe(expected)
+  })
 })

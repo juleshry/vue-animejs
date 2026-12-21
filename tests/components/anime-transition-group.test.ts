@@ -197,16 +197,25 @@ describe("AnimeTransitionGroup", () => {
     function layoutLeft(el: HTMLElement): number {
       if (el.style.position === "absolute") return parseFloat(el.style.left)
       const in_flow = [...(el.parentElement?.children ?? [])].filter(
-        child => (child as HTMLElement).style.position !== "absolute"
+        child => (child as HTMLElement).style.position !== "absolute" && !isHidden(child as HTMLElement)
       )
       return in_flow.indexOf(el) * 100
+    }
+
+    // `display: none` (a hidden v-show child): out of the flow, and measured as an empty rect, as in a browser
+    function isHidden(el: HTMLElement): boolean {
+      return el.style.display === "none"
     }
 
     beforeEach(() => {
       containing_block_offset = 0
       vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
+        if (isHidden(this)) return { left: 0, top: 0, right: 0, bottom: 0, width: 0, height: 0, x: 0, y: 0 } as DOMRect
         const left = layoutLeft(this) + (this.style.position === "absolute" ? containing_block_offset : 0)
         return { left, top: 0, right: left + 80, bottom: 80, width: 80, height: 80, x: left, y: 0 } as DOMRect
+      })
+      vi.spyOn(HTMLElement.prototype, "getClientRects").mockImplementation(function (this: HTMLElement) {
+        return (isHidden(this) ? [] : [this.getBoundingClientRect()]) as unknown as DOMRectList
       })
       vi.spyOn(HTMLElement.prototype, "offsetLeft", "get").mockImplementation(function (this: HTMLElement) {
         return layoutLeft(this)
@@ -392,6 +401,72 @@ describe("AnimeTransitionGroup", () => {
       visible.value = { ...visible.value, a: false }
       await nextTick()
       expect(Object.keys(moves())).toContain("b")
+    })
+
+    /** Mounts a `ul` of v-show children (`a`, `b`, `c`), with `style` on `b`. */
+    function mountVShowList(visible: Ref<Record<string, boolean>>, style?: () => Record<string, string>) {
+      return mount(
+        defineComponent(
+          () => () =>
+            h(AnimeTransitionGroup, { tag: "ul", leave }, () =>
+              ["a", "b", "c"].map(name =>
+                withDirectives(
+                  h("li", { key: name, "data-item": name, style: name === "b" ? style?.() : undefined }, name),
+                  [[vShow, visible.value[name]]]
+                )
+              )
+            )
+        ),
+        { global: { stubs: { "transition-group": false } }, attachTo: document.body }
+      )
+    }
+
+    // Regression: a hidden v-show child was measured as an empty rect at (0, 0) before the update that shows it, so
+    // it slid in from the viewport's top-left corner
+    it("doesn't move a v-show child that is shown again: it enters where it is", async () => {
+      const visible = ref<Record<string, boolean>>({ a: true, b: true, c: true })
+      mountVShowList(visible)
+      visible.value = { ...visible.value, b: false }
+      await nextTick()
+      complete(mock_animate.mock.calls.findIndex(([el]) => el === item("b")))
+      mock_animate.mockClear()
+
+      visible.value = { ...visible.value, b: true }
+      await nextTick()
+      expect(moves()).not.toHaveProperty("b")
+    })
+
+    // Regression: restore() put back the whole inline style from when the leave started, so a style Vue patched in
+    // the meantime was lost (and Vue won't patch it again: its vnode already has the new value)
+    it("keeps a style changed during the leave when it puts a v-show child back", async () => {
+      const visible = ref<Record<string, boolean>>({ a: true, b: true, c: true })
+      const color = ref("red")
+      mountVShowList(visible, () => ({ color: color.value }))
+      visible.value = { ...visible.value, b: false }
+      await nextTick()
+      color.value = "blue"
+      await nextTick()
+      complete(mock_animate.mock.calls.findIndex(([el]) => el === item("b")))
+      expect(item("b").style.position).toBe("")
+      expect(item("b").style.color).toBe("blue")
+    })
+
+    // Regression: the frozen size came from offsetWidth / offsetHeight, which are rounded, so a child with a
+    // fractional width could wrap onto another line as soon as it left the layout
+    it("freezes a leaving child at its exact, fractional size", async () => {
+      const real_getComputedStyle = window.getComputedStyle
+      vi.spyOn(window, "getComputedStyle").mockImplementation((el, pseudo) => {
+        const style = real_getComputedStyle(el, pseudo)
+        if (!(el as HTMLElement).dataset?.item) return style
+        const fractional: Record<string, string> = { boxSizing: "border-box", width: "213.33px", height: "40.5px" }
+        return new Proxy(style, { get: (target, key) => fractional[key as string] ?? Reflect.get(target, key) })
+      })
+      const items = ref(["a", "b", "c"])
+      mountList({ leave }, items)
+      items.value = ["a", "c"]
+      await nextTick()
+      expect(item("b").style.width).toBe("213.33px")
+      expect(item("b").style.height).toBe("40.5px")
     })
   })
 })

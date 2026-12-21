@@ -36,6 +36,9 @@ export interface TransitionAnimations {
  */
 export function useTransitionAnimations(): TransitionAnimations {
   const running = new Map<Element, JSAnimation>()
+  // The element's own inline values, from the first animation of a chain of interrupted ones. Kept across cancel(),
+  // which the component calls before playing the next one, and forgotten once an animation completes
+  const originals = new Map<Element, InlineValues>()
 
   function play(el: Element, params: AnimationParams | undefined, done?: () => void, delayOffset = 0) {
     cancel(el)
@@ -45,6 +48,7 @@ export function useTransitionAnimations(): TransitionAnimations {
       ...params,
       onComplete: self => {
         running.delete(el)
+        originals.delete(el)
         params.onComplete?.(self)
         done?.()
         // Last, so a leaving element is already gone: left on the element, the end values would override its classes
@@ -52,7 +56,11 @@ export function useTransitionAnimations(): TransitionAnimations {
       },
     }
     if (delayOffset) options.delay = offsetDelay(params.delay, delayOffset)
-    running.set(el, useRawAnimate(el, options))
+    const animation = useRawAnimate(el, options)
+    let chain = originals.get(el)
+    if (!chain) originals.set(el, (chain = new Map()))
+    keepChainOriginals(animation, chain)
+    running.set(el, animation)
   }
 
   function cancel(el: Element) {
@@ -62,6 +70,7 @@ export function useTransitionAnimations(): TransitionAnimations {
 
   onUnmounted(() => {
     for (const el of [...running.keys()]) cancel(el)
+    originals.clear()
   })
 
   return { play, cancel }
@@ -93,6 +102,36 @@ export function withChildDirectives(
     copy.dirs = copy.dirs && [...copy.dirs]
     return [withDirectives(copy, directives)]
   })
+}
+
+/**
+ * The parts of an Anime.js tween that `cleanInlineStyles` reads to put an element's inline style back (Anime.js
+ * internals, checked against 4.5.0): the animation's tweens are a list from `_head` through `_next`.
+ */
+interface Tween {
+  property: string
+  _tweenType: number
+  _inlineValue: string | null | undefined
+  _next: Tween | null
+}
+
+// Per property (and tween type, a transform and a style can share a name): the inline value before the chain began
+type InlineValues = Map<string, string | null | undefined>
+
+// Anime.js records the element's inline value as each tween's original when it creates the animation, and
+// cleanInlineStyles() writes it back on completion. After an interrupted animation, that inline value is the
+// interrupted one's mid-way value: give the new tweens the chain's first originals instead, and record the
+// originals of properties this animation is the first in the chain to animate
+function keepChainOriginals(animation: JSAnimation, chain: InlineValues) {
+  const first_in_chain = chain.size === 0
+  for (let tween = (animation as unknown as { _head: Tween | null })._head; tween; tween = tween._next) {
+    const key = `${tween._tweenType}:${tween.property}`
+    if (chain.has(key)) {
+      if (!first_in_chain) tween._inlineValue = chain.get(key)
+    } else {
+      chain.set(key, tween._inlineValue)
+    }
+  }
 }
 
 // Only a number or a function delay can be offset; any other form is left as it is
