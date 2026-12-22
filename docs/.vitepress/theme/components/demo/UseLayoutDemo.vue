@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { nextTick, ref, useTemplateRef } from "vue"
+  import { ref, useTemplateRef } from "vue"
   import { useLayout } from "@juleshry/vue-animejs"
   import DemoSquare from "./shared/DemoSquare.vue"
   import type { DemoSquareVariant } from "./shared/Types"
@@ -12,30 +12,32 @@
     { id: 4, variant: 0 },
   ])
   const container = useTemplateRef<HTMLDivElement>("container")
-  const { record, animate } = useLayout(container)
+  const { update } = useLayout(container)
 
-  async function shuffle() {
-    record()
-    items.value = [...items.value].sort(() => Math.random() - 0.5)
-    await nextTick()
-    animate({ duration: 600, ease: "outExpo" })
+  function shuffle() {
+    update(
+      () => {
+        items.value = [...items.value].sort(() => Math.random() - 0.5)
+      },
+      { duration: 600, ease: "outExpo" }
+    )
   }
 
-  async function addItem() {
+  function addItem() {
     if (items.value.length >= 8) return
-    record()
     const variants = [0, 1, 2] as const
-    items.value.push({ id: next_id++, variant: variants[items.value.length % 3] })
-    await nextTick()
-    animate({ duration: 400, ease: "outExpo" })
+    update(() => items.value.push({ id: next_id++, variant: variants[items.value.length % 3] }), {
+      duration: 400,
+      ease: "outExpo",
+    })
   }
 
-  async function removeItem() {
+  function removeItem() {
     if (items.value.length === 0) return
-    record()
-    items.value.splice(Math.floor(Math.random() * items.value.length), 1)
-    await nextTick()
-    animate({ duration: 400, ease: "outExpo" })
+    update(() => items.value.splice(Math.floor(Math.random() * items.value.length), 1), {
+      duration: 400,
+      ease: "outExpo",
+    })
   }
 </script>
 

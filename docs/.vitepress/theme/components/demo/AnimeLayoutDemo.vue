@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { nextTick, ref, useTemplateRef } from "vue"
+  import { ref, useTemplateRef } from "vue"
   import { AnimeLayout } from "@juleshry/vue-animejs"
   import DemoSquare from "./shared/DemoSquare.vue"
   import type { DemoSquareVariant } from "./shared/Types"
@@ -13,13 +13,6 @@
   ])
 
   const stage = useTemplateRef("stage")
-
-  async function change(mutate: () => void) {
-    stage.value?.record()
-    mutate()
-    await nextTick()
-    stage.value?.animate()
-  }
 
   function shuffle() {
     items.value = [...items.value].sort(() => Math.random() - 0.5)
@@ -43,9 +36,9 @@
       <DemoSquare v-for="item in items" :key="item.id" :variant="item.variant">{{ item.id }}</DemoSquare>
     </AnimeLayout>
     <div class="demo-controls">
-      <button class="demo-btn" @click="change(shuffle)">Shuffle</button>
-      <button class="demo-btn" @click="change(addItem)">Add</button>
-      <button class="demo-btn" @click="change(removeItem)">Remove</button>
+      <button class="demo-btn" @click="stage?.update(shuffle)">Shuffle</button>
+      <button class="demo-btn" @click="stage?.update(addItem)">Add</button>
+      <button class="demo-btn" @click="stage?.update(removeItem)">Remove</button>
     </div>
   </div>
 </template>

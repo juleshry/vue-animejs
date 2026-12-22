@@ -10,23 +10,22 @@ Wraps Anime.js [`createLayout()`](https://animejs.com/documentation/layout) into
 
 ### Animating a layout change
 
-Use `record()` to snapshot current positions, mutate the DOM (via reactive state), then call `animate()` after the next tick so Anime.js interpolates from the old positions to the new ones.
+Change your reactive state inside `update()`: it records the current positions, runs the callback, waits for Vue to patch the DOM, then animates from the old positions to the new ones.
 
 ```vue
 <script setup lang="ts">
-import { nextTick, ref, useTemplateRef } from "vue"
+import { ref, useTemplateRef } from "vue"
 import { useLayout } from "@juleshry/vue-animejs"
 
 const container = useTemplateRef("container")
 const items = ref([1, 2, 3, 4])
 
-const { record, animate } = useLayout(container)
+const { update } = useLayout(container)
 
-async function shuffle() {
-  record()
-  items.value = [...items.value].sort(() => Math.random() - 0.5)
-  await nextTick()
-  animate({ duration: 600, ease: "outExpo" })
+function shuffle() {
+  update(() => {
+    items.value = [...items.value].sort(() => Math.random() - 0.5)
+  }, { duration: 600, ease: "outExpo" })
 }
 </script>
 
@@ -38,13 +37,11 @@ async function shuffle() {
 </template>
 ```
 
-### Using `update()` for non-reactive changes
+`update()` returns a promise that resolves with the timeline once the animation has **finished**, or with `undefined` if it was interrupted.
 
-When the layout change is purely DOM-driven (no Vue reactive state involved), `update()` records, runs the callback synchronously, then animates — all in one call.
+### Changing the DOM directly
 
-::: warning
-`update()` runs its callback **synchronously**. If your callback mutates Vue reactive state, the DOM won't have updated yet when `animate()` is called. In that case, use the `record()` + `await nextTick()` + `animate()` pattern instead.
-:::
+The callback receives the `AutoLayout` instance, and can also move elements itself.
 
 ```vue
 <script setup lang="ts">
@@ -52,7 +49,7 @@ import { useTemplateRef } from "vue"
 import { useLayout } from "@juleshry/vue-animejs"
 
 const container = useTemplateRef("container")
-const { layout, update } = useLayout(container)
+const { update } = useLayout(container)
 
 function moveFirst() {
   update(instance => {
@@ -72,6 +69,37 @@ function moveFirst() {
 </template>
 ```
 
+### Manual control
+
+Use `record()` and `animate()` when the two have to be apart, e.g. when the change isn't made in a callback of yours. Between them, wait for Vue to patch the DOM with `nextTick()`.
+
+```vue
+<script setup lang="ts">
+import { nextTick, ref, useTemplateRef } from "vue"
+import { useLayout } from "@juleshry/vue-animejs"
+
+const container = useTemplateRef("container")
+const expanded = ref(false)
+
+const { record, animate } = useLayout(container)
+
+async function toggle() {
+  record()
+  expanded.value = !expanded.value
+  await nextTick()
+  animate({ duration: 400, ease: "outExpo" })
+}
+</script>
+
+<template>
+  <div ref="container" :class="{ expanded }">
+    <div>A</div>
+    <div>B</div>
+  </div>
+  <button @click="toggle">Toggle</button>
+</template>
+```
+
 ### Reactive params
 
 Put a `ref` straight into the params object to change layout options reactively. The whole params object can also be a `ref`, a `computed` or a getter.
@@ -88,7 +116,7 @@ import { useLayout } from "@juleshry/vue-animejs"
 const container = useTemplateRef("container")
 const duration = ref(400)
 
-const { record, animate } = useLayout(container, { ease: "outExpo", duration })
+const { update } = useLayout(container, { ease: "outExpo", duration })
 </script>
 ```
 
@@ -104,8 +132,13 @@ export interface UseLayoutReturn {
   record: () => void
   /** Animates all children from their recorded positions to their new positions. */
   animate: (params?: LayoutAnimationParams) => Timeline | undefined
-  /** Records, applies the callback (which triggers a layout change), then animates the transition. */
-  update: (callback: (layout: AutoLayout) => void, params?: LayoutAnimationParams) => void
+  /**
+   * Records, runs the callback (which may change Vue reactive state, and may be async), waits for Vue to patch the DOM,
+   * then animates the transition. Resolves with the timeline once the animation has finished, or with `undefined` if it
+   * was interrupted (by another `update()`, `record()`, `revert()`, a re-created layout or the unmount) or if there is no
+   * layout yet, in which case the callback isn't called.
+   */
+  update: (callback: (layout: AutoLayout) => unknown, params?: LayoutAnimationParams) => Promise<Timeline | undefined>
   /** Cancels the layout watcher and restores all elements to their original state. */
   revert: () => void
 }
@@ -130,10 +163,9 @@ export declare function useLayout(
 - A template ref that is still empty at mount (e.g. behind a `v-if`) creates the layout as soon as it resolves.
 - If either `root` or `params` changes, the current layout is **reverted** and a new one is created. For `params`, that means a new object in a ref / computed / getter, a ref inside it changing, or a property of a reactive object mutated in place.
 - On component **unmount**, the layout watcher is stopped and the layout is reverted automatically.
-
-::: tip
-When animating Vue-driven layout changes (v-for reorders, conditional rendering), always use `record()` → mutate state → `await nextTick()` → `animate()`. This ensures Anime.js captures positions before **and** after Vue has flushed its DOM update.
-:::
+- `update()` awaits its callback, then Vue's DOM patch (`nextTick`), before measuring the new positions. With an async callback, a change made before an `await` shows up right away, without animating: fetch first, then change the state.
+- Overlapping `update()` calls: every callback runs, but only the latest call animates. The others resolve with `undefined`, as does an `update()` whose animation is interrupted by a new one.
+- `update()` also resolves with `undefined`, without animating, when there is no layout yet (its callback isn't called), or when the layout is reverted, re-created or unmounted before the animation has finished.
 
 ::: warning
 `layout` is a readonly shallow ref. Do not mutate the Anime.js instance directly — use the returned methods instead.

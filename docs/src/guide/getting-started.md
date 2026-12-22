@@ -96,17 +96,16 @@ Some animations need an element of their own, like a container whose children mo
 
 ```vue
 <script setup lang="ts">
-import { nextTick, ref, useTemplateRef } from "vue"
+import { ref, useTemplateRef } from "vue"
 import { AnimeLayout } from "@juleshry/vue-animejs"
 
 const list = useTemplateRef("list")
 const items = ref(["a", "b", "c"])
 
-async function reverse() {
-  list.value?.record()
-  items.value = [...items.value].reverse()
-  await nextTick()
-  list.value?.animate()
+function reverse() {
+  list.value?.update(() => {
+    items.value = [...items.value].reverse()
+  })
 }
 </script>
 

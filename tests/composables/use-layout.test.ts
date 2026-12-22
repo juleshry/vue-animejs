@@ -1,9 +1,9 @@
 import { describe, it, expect, vi, beforeEach } from "vite-plus/test"
 import { defineComponent, h, nextTick, ref, type ComponentPublicInstance } from "vue"
-import { mount } from "@vue/test-utils"
+import { flushPromises, mount } from "@vue/test-utils"
 import { useLayout } from "@lib"
 import { expectInstanceStaysRaw, withSetup, mountWithTarget, recordTargetFound, type TargetForm } from "../utils"
-import { makeLayoutMock } from "../mocks"
+import { makeLayoutMock, makeTimelineResult } from "../mocks"
 import { AutoLayoutParams, createLayout } from "animejs"
 
 const mock_createLayout = vi.mocked(createLayout)
@@ -102,5 +102,122 @@ describe("useLayout", () => {
     await nextTick()
     expect(mock_createLayout).toHaveBeenCalledTimes(2)
     expect(mock_createLayout).toHaveBeenLastCalledWith(el, { duration: 2 })
+  })
+
+  describe("update", () => {
+    // Regression: Anime.js's own `update` measures right after the callback, before Vue has patched the DOM
+    it("animates only once Vue has patched the DOM", async () => {
+      const calls: string[] = []
+      const items = ref(["a", "b", "c"])
+      let controls!: ReturnType<typeof useLayout>
+      const wrapper = mount(
+        defineComponent({
+          setup() {
+            const root = ref<HTMLElement | null>(null)
+            controls = useLayout(root)
+            return () =>
+              h(
+                "ul",
+                { ref: root },
+                items.value.map(item => h("li", { key: item }, item))
+              )
+          },
+        })
+      )
+      await nextTick()
+      mock_layout.record.mockImplementationOnce(() => calls.push(`record ${wrapper.text()}`))
+      mock_layout.animate.mockImplementationOnce(() => {
+        calls.push(`animate ${wrapper.text()}`)
+        return makeTimelineResult().timeline
+      })
+
+      const params = { duration: 300 }
+      await controls.update(() => {
+        calls.push("callback")
+        items.value = ["c", "b", "a"]
+      }, params)
+
+      expect(calls).toEqual(["record abc", "callback", "animate cba"])
+      expect(mock_layout.animate).toHaveBeenCalledExactlyOnceWith(params)
+    })
+
+    it("waits for an async callback before animating", async () => {
+      const [result] = withSetup(() => useLayout(document.createElement("div")))
+      let finish!: () => void
+      const updated = result.update(() => new Promise<void>(resolve => (finish = resolve)))
+      await flushPromises()
+      expect(mock_layout.animate).not.toHaveBeenCalled()
+      finish()
+      await updated
+      expect(mock_layout.animate).toHaveBeenCalledOnce()
+    })
+
+    it("resolves with the timeline once the animation has finished", async () => {
+      const [result] = withSetup(() => useLayout(document.createElement("div")))
+      const { timeline, finish } = makeTimelineResult({ finished: false })
+      mock_layout.animate.mockReturnValueOnce(timeline)
+      const onResolved = vi.fn()
+      const updated = result.update(() => {}).then(onResolved)
+      await flushPromises()
+      expect(mock_layout.animate).toHaveBeenCalledOnce()
+      expect(onResolved).not.toHaveBeenCalled()
+      finish()
+      await updated
+      expect(onResolved.mock.calls[0][0]).toBe(timeline)
+    })
+
+    // Anime.js never resolves a cancelled timeline, so `await update()` would hang
+    it.each(["update", "record", "revert", "unmount"] as const)(
+      "resolves with undefined when a running animation is interrupted by %s",
+      async action => {
+        const [result, wrapper] = withSetup(() => useLayout(document.createElement("div")))
+        mock_layout.animate.mockReturnValueOnce(makeTimelineResult({ finished: false }).timeline)
+        const updated = result.update(() => {})
+        await flushPromises()
+        expect(mock_layout.animate).toHaveBeenCalledOnce()
+        if (action === "unmount") wrapper.unmount()
+        else if (action === "update") void result.update(() => {})
+        else result[action]()
+        await expect(updated).resolves.toBeUndefined()
+      }
+    )
+
+    it("does nothing without a layout", async () => {
+      const [result] = withSetup(() => useLayout(ref(null)))
+      const callback = vi.fn()
+      await expect(result.update(callback)).resolves.toBeUndefined()
+      expect(callback).not.toHaveBeenCalled()
+    })
+
+    it("doesn't animate when the callback re-creates the layout", async () => {
+      const duration = ref(300)
+      const [result] = withSetup(() => useLayout(document.createElement("div"), { duration }))
+      await expect(result.update(() => (duration.value = 600))).resolves.toBeUndefined()
+      expect(mock_createLayout).toHaveBeenCalledTimes(2)
+      expect(mock_layout.animate).not.toHaveBeenCalled()
+    })
+
+    it.each(["revert", "unmount"] as const)("doesn't animate after a %s mid-update", async action => {
+      const [result, wrapper] = withSetup(() => useLayout(document.createElement("div")))
+      const updated = result.update(() => {})
+      if (action === "revert") result.revert()
+      else wrapper.unmount()
+      await expect(updated).resolves.toBeUndefined()
+      expect(mock_layout.animate).not.toHaveBeenCalled()
+    })
+
+    // A second animate() without a new record() measures the first one's styles: the items stay out of place
+    it("animates only the latest of overlapping updates", async () => {
+      const [result] = withSetup(() => useLayout(document.createElement("div")))
+      const first = result.update(() => {}, { duration: 100 })
+      const second = result.update(() => {}, { duration: 200 })
+      await expect(first).resolves.toBeUndefined()
+      expect(await second).toBeDefined()
+      expect(mock_layout.animate).toHaveBeenCalledExactlyOnceWith({ duration: 200 })
+      // A second record() in the same tick would lose the positions of an animation the first one cancelled
+      expect(mock_layout.record).toHaveBeenCalledOnce()
+      await result.update(() => {})
+      expect(mock_layout.record).toHaveBeenCalledTimes(2)
+    })
   })
 })
