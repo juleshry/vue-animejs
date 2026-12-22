@@ -93,11 +93,46 @@ export function makeDraggableMock() {
   }
 }
 
+interface MockTimeline {
+  then: ((callback: (timeline: MockTimeline) => void) => void) | null
+}
+
+/** A thenable like Anime.js's timelines: calls back with itself once finished, with `then` nulled so a promise can resolve with it. */
+export function makeTimelineResult({ finished = true } = {}) {
+  let onFinish: (() => void) | undefined
+  const timeline: MockTimeline = { then }
+
+  function then(callback: (timeline: MockTimeline) => void) {
+    onFinish = () => {
+      timeline.then = null
+      callback(timeline)
+      timeline.then = then
+    }
+    if (finished) onFinish()
+  }
+
+  function finish() {
+    finished = true
+    onFinish?.()
+  }
+
+  return { timeline, finish }
+}
+
 export function makeLayoutMock() {
   return {
     record: vi.fn().mockReturnThis(),
-    animate: vi.fn().mockReturnThis(),
-    update: vi.fn().mockReturnThis(),
+    animate: vi.fn((_params?: unknown): MockTimeline => makeTimelineResult().timeline),
+    // As in Anime.js: fully synchronous, so it measures before Vue has patched the DOM
+    update: vi.fn(function (
+      this: { record: () => void; animate: (params?: unknown) => unknown },
+      callback: (layout: unknown) => void,
+      params?: unknown
+    ) {
+      this.record()
+      callback(this)
+      return this.animate(params)
+    }),
     revert: vi.fn().mockReturnThis(),
   }
 }

@@ -9,7 +9,9 @@
     "skipLibCheck": true,
     "types": ["vite/client"],
     "paths": {
-      "@juleshry/vue-animejs": ["../src/index.ts"]
+      "@juleshry/vue-animejs": ["../src/index.ts"],
+      // The library source resolves the root's Vue: a second copy's Ref types don't match it
+      "vue": ["../node_modules/vue"]
     }
   },
   "include": [".vitepress/**/*", "src/**/*", "vite-env.d.ts"]

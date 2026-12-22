@@ -1,10 +1,10 @@
 <script setup lang="ts">
-  import { nextTick, ref, useTemplateRef } from "vue"
+  import { ref, useTemplateRef } from "vue"
   import { useLayout } from "@lib"
   import SectionWrapper from "../../components/SectionWrapper.vue"
 
   const layout_root = useTemplateRef("layout_root")
-  const { record, animate: animateLayout } = useLayout(layout_root, {})
+  const { update } = useLayout(layout_root, {})
 
   const layout_items = ref([
     { id: 1, color: "#ff6b6b" },
@@ -15,11 +15,13 @@
     { id: 6, color: "#ff9f1c" },
   ])
 
-  async function shuffleLayout() {
-    record()
-    layout_items.value = [...layout_items.value].sort(() => Math.random() - 0.5)
-    await nextTick()
-    animateLayout({ duration: 250 })
+  function shuffleLayout() {
+    update(
+      () => {
+        layout_items.value = [...layout_items.value].sort(() => Math.random() - 0.5)
+      },
+      { duration: 250 }
+    )
   }
 </script>
 

@@ -224,17 +224,16 @@ Components wrap a composable that needs an element of its own, like the containe
 
 ```vue
 <script setup lang="ts">
-import { nextTick, ref, useTemplateRef } from "vue"
+import { ref, useTemplateRef } from "vue"
 import { AnimeLayout } from "@juleshry/vue-animejs"
 
 const grid = useTemplateRef("grid")
 const items = ref([1, 2, 3, 4])
 
-async function shuffle() {
-  grid.value?.record()
-  items.value = [...items.value].sort(() => Math.random() - 0.5)
-  await nextTick()
-  grid.value?.animate()
+function shuffle() {
+  grid.value?.update(() => {
+    items.value = [...items.value].sort(() => Math.random() - 0.5)
+  })
 }
 </script>
 

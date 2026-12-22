@@ -9,7 +9,7 @@ import {
   type LayoutAnimationParams,
   type Timeline,
 } from "animejs"
-import { markRaw, type MaybeRefOrGetter, shallowReadonly, type ShallowRef, shallowRef } from "vue"
+import { markRaw, type MaybeRefOrGetter, nextTick, shallowReadonly, type ShallowRef, shallowRef } from "vue"
 import { type MaybeRefOptions } from "../utils/options/resolve-options.ts"
 
 export interface UseLayoutReturn {
@@ -19,8 +19,13 @@ export interface UseLayoutReturn {
   record: () => void
   /** Animates all children from their recorded positions to their new positions. */
   animate: (params?: LayoutAnimationParams) => Timeline | undefined
-  /** Records, applies the callback (which triggers a layout change), then animates the transition. */
-  update: (callback: (layout: AutoLayout) => void, params?: LayoutAnimationParams) => void
+  /**
+   * Records, runs the callback (which may change Vue reactive state, and may be async), waits for Vue to patch the DOM,
+   * then animates the transition. Resolves with the timeline once the animation has finished, or with `undefined` if it
+   * was interrupted (by another `update()`, `record()`, `revert()`, a re-created layout or the unmount) or if there is no
+   * layout yet, in which case the callback isn't called.
+   */
+  update: (callback: (layout: AutoLayout) => unknown, params?: LayoutAnimationParams) => Promise<Timeline | undefined>
   /** Cancels the layout watcher and restores all elements to their original state. */
   revert: () => void
 }
@@ -36,6 +41,12 @@ export function useLayout(
   params: MaybeRefOrGetter<MaybeRefOptions<AutoLayoutParams>> = {}
 ): UseLayoutReturn {
   const layout = shallowRef<AutoLayout | undefined>()
+  // Identifies the update() allowed to animate: a newer one, or any revert, makes the pending one stale
+  let current_update = 0
+  // Settles the promise of the update() being animated: Anime.js never resolves a cancelled timeline
+  let interrupt: (() => void) | undefined
+  // True until the end of the tick an update() recorded in
+  let is_recorded = false
 
   const { stop } = watchTarget(root as AnimationTargets, params, (el, opt) => {
     revert()
@@ -55,19 +66,42 @@ export function useLayout(
   })
 
   function record() {
-    return layout.value?.record()
+    interrupt?.()
+    layout.value?.record()
   }
 
   function animate(params?: LayoutAnimationParams) {
     return layout.value?.animate(params)
   }
 
-  function update(callback: (layout: AutoLayout) => void, params?: LayoutAnimationParams) {
-    return layout.value?.update(callback, params)
+  async function update(callback: (layout: AutoLayout) => unknown, params?: LayoutAnimationParams) {
+    const instance = layout.value
+    if (!instance) return undefined
+
+    const id = ++current_update
+    // Recording twice in a tick would replace the mid-animation positions with the resting ones, as record() cancels the animation
+    if (!is_recorded) {
+      record()
+      is_recorded = true
+      void nextTick(() => (is_recorded = false))
+    }
+    await callback(instance)
+    await nextTick()
+
+    // Animating a second time without a new record() would measure the styles the first animation just wrote
+    if (id !== current_update) return undefined
+    const timeline = instance.animate(params)
+    return new Promise<Timeline | undefined>(resolve => {
+      interrupt = () => resolve(undefined)
+      void timeline.then(() => resolve(timeline))
+    })
   }
 
   function revert() {
-    return layout.value?.revert()
+    current_update++
+    is_recorded = false
+    interrupt?.()
+    layout.value?.revert()
   }
 
   return { layout: shallowReadonly(layout), record, animate, update, revert }

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { nextTick, ref, useTemplateRef } from "vue"
+  import { ref, useTemplateRef } from "vue"
   import { AnimeLayout } from "@lib"
   import SectionWrapper from "../../components/SectionWrapper.vue"
 
@@ -14,14 +14,10 @@
   const duration = ref(250)
   const grid = useTemplateRef("grid")
 
-  // Vue patches the DOM asynchronously, so record → change state → nextTick → animate (not `update()`)
-  async function shuffle() {
-    if (!grid.value) return
-
-    grid.value.record()
-    layout_items.value = [...layout_items.value].sort(() => Math.random() - 0.5)
-    await nextTick()
-    grid.value.animate()
+  function shuffle() {
+    grid.value?.update(() => {
+      layout_items.value = [...layout_items.value].sort(() => Math.random() - 0.5)
+    })
   }
 </script>
 

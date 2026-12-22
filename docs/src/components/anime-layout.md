@@ -10,25 +10,20 @@ Wraps [`useLayout`](/composables/use-layout) into a component: renders a root el
 
 ### Animating a layout change
 
-Put a template ref on `AnimeLayout`: it exposes the `useLayout` controls, so the trigger can live anywhere, outside the tracked children. Call `record()` to snapshot the current positions, change the reactive state, then call `animate()` after the next tick so Anime.js interpolates from the old positions to the new ones.
-
-::: warning
-`update()` runs its callback **synchronously**, so it only works for changes made directly to the DOM. For a change to Vue reactive state, use `record()` + `await nextTick()` + `animate()`, as below.
-:::
+Put a template ref on `AnimeLayout`: it exposes the `useLayout` controls, so the trigger can live anywhere, outside the tracked children. Change the reactive state inside `update()`: it records the current positions, runs your callback, waits for Vue to patch the DOM, then animates to the new positions.
 
 ```vue
 <script setup lang="ts">
-import { nextTick, ref, useTemplateRef } from "vue"
+import { ref, useTemplateRef } from "vue"
 import { AnimeLayout } from "@juleshry/vue-animejs"
 
 const grid = useTemplateRef("grid")
 const items = ref([1, 2, 3, 4])
 
-async function shuffle() {
-  grid.value?.record()
-  items.value = [...items.value].sort(() => Math.random() - 0.5)
-  await nextTick()
-  grid.value?.animate()
+function shuffle() {
+  grid.value?.update(() => {
+    items.value = [...items.value].sort(() => Math.random() - 0.5)
+  })
 }
 </script>
 
