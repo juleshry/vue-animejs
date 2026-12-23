@@ -49,7 +49,7 @@ export function useTransitionAnimations(): TransitionAnimations {
       onComplete: self => {
         running.delete(el)
         originals.delete(el)
-        params.onComplete?.(self)
+        params.onComplete?.call(self, self)
         done?.()
         // Last, so a leaving element is already gone: left on the element, the end values would override its classes
         cleanInlineStyles(self)
@@ -106,17 +106,18 @@ export function withChildDirectives(
 
 /**
  * The parts of an Anime.js tween that `cleanInlineStyles` reads to put an element's inline style back (Anime.js
- * internals, checked against 4.5.0): the animation's tweens are a list from `_head` through `_next`.
+ * internals, checked against 4.5.0 and 5.1.0): the animation's tweens are a list from `_head` through `_next`.
  */
 interface Tween {
   property: string
   _tweenType: number
-  _inlineValue: string | null | undefined
+  /** Anime.js 5 also uses a symbol, for a property with no inline value: only ever handed back to it. */
+  _inlineValue: unknown
   _next: Tween | null
 }
 
 // Per property (and tween type, a transform and a style can share a name): the inline value before the chain began
-type InlineValues = Map<string, string | null | undefined>
+type InlineValues = Map<string, unknown>
 
 // Anime.js records the element's inline value as each tween's original when it creates the animation, and
 // cleanInlineStyles() writes it back on completion. After an interrupted animation, that inline value is the

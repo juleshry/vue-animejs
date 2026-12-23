@@ -136,11 +136,17 @@ export type TimelineChain = Timeline & {
   set: (
     targets: AnimationTargets,
     params: MaybeRefOrGetter<MaybeRefOptions<AnimationParams>>,
-    position?: TimelinePosition
+    position?: TimelinePosition | StaggerFunction<number | string>
   ) => TimelineChain
   /** Removes an animation target (or a specific property) from the timeline and returns a chainable object. */
   remove: (targets: AnimationTargets, propertyName?: string) => TimelineChain
 }
+
+/**
+ * What `sync` accepts, from the installed Anime.js: a tickable or a WAAPI animation and, with Anime.js 5, an array of them
+ * or a `{ id, target, muted }` object.
+ */
+export type TimelineSynced = Tickable | globalThis.Animation | Parameters<Timeline["sync"]>[0]
 
 export interface UseTimelineReturn {
   /** The underlying Anime.js timeline instance. `undefined` until mounted. */
@@ -155,16 +161,19 @@ export interface UseTimelineReturn {
   set: (
     targets: AnimationTargets,
     params: MaybeRefOrGetter<MaybeRefOptions<AnimationParams>>,
-    position?: TimelinePosition
+    position?: TimelinePosition | StaggerFunction<number | string>
   ) => TimelineChain
   /** Removes an animation target (or a specific property) from the timeline. Returns a chainable object. */
   remove: (targets: AnimationTargets, propertyName?: string) => TimelineChain
-  /** Synchronises another tickable (animation, timer) into the timeline at the given position. */
-  sync: (synced?: Tickable, position?: TimelinePosition) => Timeline | undefined
+  /**
+   * Synchronises another tickable (animation, timer) into the timeline at the given position. With Anime.js 5, also takes
+   * an array of them, a `{ id, target, muted }` object, and a `stagger()` position.
+   */
+  sync: (synced?: TimelineSynced, position?: Parameters<Timeline["sync"]>[1]) => Timeline | undefined
   /** Adds a named label at a position so it can be referenced by `.add()` or `.seek()`. */
   label: (labelName: string, position?: TimelinePosition) => Timeline | undefined
-  /** Inserts a callback function at a specific point in the timeline. */
-  call: (callback: Callback<Timer>, position?: TimelinePosition) => Timeline | undefined
+  /** Inserts a callback function (with Anime.js 5, also a `{ id, callback, muted }` object) at a specific point in the timeline. */
+  call: (callback: Parameters<Timeline["call"]>[0], position?: TimelinePosition) => Timeline | undefined
   /** Renders the timeline once without playing it. */
   init: (internalRender?: boolean) => Timeline | undefined
   /** Starts or resumes the timeline. */
@@ -179,14 +188,14 @@ export interface UseTimelineReturn {
   alternate: () => Timeline | undefined
   /** Resumes from a paused state. */
   resume: () => Timeline | undefined
-  /** Jumps immediately to the end of the timeline. */
-  complete: () => Timeline | undefined
+  /** Jumps immediately to the end of the timeline. Pass `true` to skip the callbacks. */
+  complete: (muteCallbacks?: boolean | number) => Timeline | undefined
   /** Resets the timeline to its initial state. Pass `true` for a soft reset that preserves the current cycle. */
   reset: (softReset?: boolean) => Timeline | undefined
   /** Stops the timeline and removes it from the Anime.js engine. */
   cancel: () => Timeline | undefined
-  /** Cancels the timeline and restores all animated properties to their original values. */
-  revert: () => Timeline | undefined
+  /** Cancels the timeline and restores all animated properties to their original values. Pass `false` to restore them without rendering the timeline at 0 first (Anime.js 5 only). */
+  revert: (...args: Parameters<Timeline["revert"]>) => Timeline | undefined
   /** Seeks to a specific time (in ms). */
   seek: (time: number, muteCallbacks?: boolean | number, internalRender?: boolean | number) => Timeline | undefined
   /** Rescales the timeline to a new total duration. */
@@ -214,6 +223,8 @@ export declare function useTimeline(options?: MaybeRefOrGetter<MaybeRefOptions<T
 - `add`, `set`, `remove`, `call`, `label` and `sync` calls are recorded in order. Made **before mount**, they're applied once the component mounts — safe to call at the top level of `<script setup>`.
 - If `options` changes after mount (a new object in a ref / computed / getter, a ref inside it changing, or a property of a reactive object mutated in place), the current timeline is **reverted** and recreated. Every recorded call is replayed on the new timeline in the original order, so a target you `remove`d stays removed and labels still resolve.
 - The `params` of `add` and `set` accept the same shapes as `options`, but they're read when the timeline is (re)built, not watched: changing a ref inside them takes effect the next time `options` changes.
+- With Anime.js 5, `revert(false)` cancels the timeline and restores the original values without rendering it at 0 first. With 4.x, `revert` takes no argument.
+- With Anime.js 5, `sync` also takes an array of animations with a `stagger()` position, and `sync` and `call` take an object with an `id` and `muted`.
 - On component **unmount**, the watcher and timeline are cleaned up automatically.
 
 ::: tip

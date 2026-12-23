@@ -130,6 +130,7 @@ See [`useScroll`](/composables/use-scroll#type-declarations) for `UseScrollRetur
 - The observed element is set when an animation links to the observer (through `autoplay`): its first DOM target. With no linked animation, Anime.js observes the document body.
 - If `options` changes content, or `as` changes the root element (a tag or a component), the current observer is **reverted** and a new one is created.
 - On **unmount**, the observer is reverted automatically.
+- With Anime.js 5, a number `sync` smooths less near `1` and more near `0` than with 4.x: `.99` catches up much faster, `.1` much slower. The [5.0 release notes](https://github.com/juliangarnier/anime/releases/tag/v5.0.0) have a formula to convert a value.
 - All other attributes (`class`, `style`, listeners) fall through to the root element.
 
 ::: tip

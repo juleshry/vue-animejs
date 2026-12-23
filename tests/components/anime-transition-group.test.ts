@@ -39,7 +39,7 @@ function calls(): { item: string | undefined; delay: unknown }[] {
 /** Calls the `onComplete` of the `n`-th `animate()` call (0-based), as Anime.js would when it finishes. */
 function complete(n: number) {
   const params = mock_animate.mock.calls[n][1] as AnimationParams
-  params.onComplete?.(mock_animate.mock.results[n].value)
+  params.onComplete?.call(mock_animate.mock.results[n].value, mock_animate.mock.results[n].value)
 }
 
 describe("AnimeTransitionGroup", () => {
@@ -244,13 +244,13 @@ describe("AnimeTransitionGroup", () => {
         // Find the element it writes to: run its update with a marker offset
         const { x, y } = offset
         offset.x = 9000 + i
-        p.onUpdate?.(mock_animate.mock.results[i].value)
+        p.onUpdate?.call(mock_animate.mock.results[i].value, mock_animate.mock.results[i].value)
         const el = [...document.querySelectorAll<HTMLElement>("li")].find(li =>
           li.style.translate.startsWith(`${9000 + i}px`)
         )!
         offset.x = x
         offset.y = y
-        p.onUpdate?.(mock_animate.mock.results[i].value)
+        p.onUpdate?.call(mock_animate.mock.results[i].value, mock_animate.mock.results[i].value)
         return [{ offset, params: p, animation: mock_animate.mock.results[i].value, el }]
       })
     }
@@ -341,7 +341,7 @@ describe("AnimeTransitionGroup", () => {
       expect(item("c").style.translate).toBe("100px 0px")
       expect(mock_animate.mock.calls.some(([, params]) => "translateX" in (params as AnimationParams))).toBe(false)
       // Done: the element's own translate is back
-      move.params.onComplete?.(move.animation as never)
+      move.params.onComplete?.call(move.animation as never, move.animation as never)
       expect(item("c").style.translate).toBe("")
     })
 

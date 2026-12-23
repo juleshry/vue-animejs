@@ -2,7 +2,7 @@
 
 ## Overview
 
-**vue-animejs** wraps [Anime.js v4](https://animejs.com/) into Vue 3 composables, directives and components. Everything integrates with Vue's reactivity system and cleans up automatically when the component unmounts.
+**vue-animejs** wraps [Anime.js](https://animejs.com/) (4.5 and 5) into Vue 3 composables, directives and components. Everything integrates with Vue's reactivity system and cleans up automatically when the component unmounts.
 
 ## Installation
 
@@ -41,8 +41,28 @@ Using Nuxt? See the [Nuxt guide](/guide/nuxt) to auto-import the composables and
 | Dependency     | Version  |
 | -------------- | -------- |
 | Vue            | `>= 3.5` |
-| Anime.js       | `>= 4`   |
+| Anime.js       | `4.5+` or `5.x` |
 | @vueuse/core   | `>= 14`  |
+
+### Anime.js 4 or 5
+
+The API of vue-animejs is the same with both, and its types follow the version you have installed. What an animation does can differ, though. Upgrading from Anime.js 4.5 to 5, look out for these:
+
+- **Timelines:** a child applies its `from` values as soon as it's added, not when the timeline reaches it, and takes a property over from earlier children after its `delay` instead of at its position. [`AnimeTimeline`](/components/anime-timeline) already showed every item's starting values, so only the second part applies to it.
+- **Replaced animations:** `play()`, `restart()` or `seek()` on an animation another one has replaced takes its properties back and cancels the newer one, without its `onComplete`.
+- **Transforms:** `x`, `rotate` and the other individual transforms win over `transform` in the same animation, and `transform` comes last in the element's `style` attribute.
+- **`stagger()` ranges:** `start` is added to the first value, so `stagger([200, 800], { start: 100 })` goes from 300 to 900 instead of 100 to 700.
+- **Scroll `sync`:** a number smooths less near `1` and more near `0`.
+- **Booleans** (5.1): they stay booleans on objects and DOM properties, and flip halfway through the tween.
+- **Times:** `currentTime` is in whole milliseconds, and `duration` is read-only (use `stretch()`).
+
+These need Anime.js 5: `revert(false)`, the `muted` option, and the array and object forms of the timeline's `sync()` and `call()`.
+
+::: warning
+With Anime.js 5, `revert` from `useAnimate`, `useTimer` and `useTimeline` takes a boolean, so write `@click="revert()"` in templates: type checking rejects `@click="revert"`, which passes the event. With both versions, the same goes for `complete` and `reset`.
+:::
+
+The [Anime.js 5.0](https://github.com/juliangarnier/anime/releases/tag/v5.0.0) and [5.1](https://github.com/juliangarnier/anime/releases/tag/v5.1.0) release notes have the full list.
 
 ## Your first animation
 

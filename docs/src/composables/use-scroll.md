@@ -230,6 +230,8 @@ export declare function useScroll(
 - Call `useScroll` **before** the composable that consumes `autoplay` (e.g. `useTimeline`). Mount hooks run in registration order, so the observer exists by the time the consumer builds, and it's built once, with the observer already in place.
 - If `container`, `target`, or `options` changes, the previous observer is **reverted** before the new one is created.
 - On component **unmount**, the watcher is stopped and the observer is reverted automatically.
+- With Anime.js 5, a number `sync` smooths less near `1` and more near `0` than with 4.x: `.99` catches up much faster, `.1` much slower. The [5.0 release notes](https://github.com/juliangarnier/anime/releases/tag/v5.0.0) have a formula to convert a value.
+- With Anime.js 5, `engine.pause()` also holds scroll-synced animations, until `engine.resume()`.
 - Safe to call during SSR — the observer is never created server-side (`window`/`document` aren't touched).
 
 ::: warning

@@ -1,5 +1,5 @@
 import { markRaw, type MaybeRefOrGetter, shallowReadonly, shallowRef } from "vue"
-import { createTimeline, type Timeline, type TimelineParams } from "animejs"
+import { createTimeline, engine, type Timeline, type TimelineParams } from "animejs"
 import { tryOnUnmounted } from "@vueuse/core"
 import type { MaybeRefOptions } from "../options/resolve-options.ts"
 import { watchOptions } from "../watch/watch-options.ts"
@@ -72,8 +72,8 @@ export function useTimelineInstance<C>(
     return timeline.value?.cancel()
   }
 
-  function revert() {
-    return timeline.value?.revert()
+  function revert(...args: Parameters<Timeline["revert"]>) {
+    return timeline.value?.revert(...args)
   }
 
   return {
@@ -85,7 +85,7 @@ export function useTimelineInstance<C>(
     restart: () => timeline.value?.restart(),
     alternate: () => timeline.value?.alternate(),
     resume: () => timeline.value?.resume(),
-    complete: () => timeline.value?.complete(),
+    complete: muteCallbacks => timeline.value?.complete(muteCallbacks),
     reset: softReset => timeline.value?.reset(softReset),
     cancel,
     revert,
@@ -99,7 +99,7 @@ function playbackState(instance: Timeline): PlaybackState {
   const iteration = instance.currentIteration
   // `currentTime` counts every iteration before this one, each followed by `loopDelay`
   const elapsed = Math.min(
-    instance.currentTime - iteration * (instance.iterationDuration + instance._loopDelay),
+    instance.currentTime - iteration * (instance.iterationDuration + loopDelay(instance)),
     instance.iterationDuration
   )
   return {
@@ -122,7 +122,7 @@ function restorePlayback(instance: Timeline, state: PlaybackState) {
     ? instance.iterationDuration - state.position
     : state.position
   const time = Math.min(
-    state.iteration * (instance.iterationDuration + instance._loopDelay) +
+    state.iteration * (instance.iterationDuration + loopDelay(instance)) +
       Math.min(elapsed, instance.iterationDuration),
     instance.duration
   )
@@ -134,6 +134,13 @@ function restorePlayback(instance: Timeline, state: PlaybackState) {
   // The seek is muted (no `onBegin` / `onComplete` replayed), but the duration and progress may have changed: once, so
   // what `onUpdate` syncs (a scrubber, a progress bar) doesn't wait for the next frame, or for playback while paused
   instance.onUpdate(instance)
+}
+
+// In the engine's time unit, like the public times. Anime.js 4 keeps `_loopDelay` in that unit, but 5 keeps its internal
+// times in ms (`_iterationDuration`, which 4 doesn't have, is one of them)
+function loopDelay(instance: Timeline): number {
+  const is_ms = "_iterationDuration" in instance && engine.timeUnit === "s"
+  return is_ms ? instance._loopDelay / 1000 : instance._loopDelay
 }
 
 // As Anime.js renders it: reversed, or in an odd iteration of an `alternate` loop, but not both

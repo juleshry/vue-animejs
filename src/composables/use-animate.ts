@@ -20,12 +20,12 @@ export interface UseAnimateReturn {
   alternate: () => JSAnimation | undefined
   /** Resumes from a paused state. */
   resume: () => JSAnimation | undefined
-  /** Jumps immediately to the end of the animation. */
-  complete: () => JSAnimation | undefined
+  /** Jumps immediately to the end of the animation. Pass `true` to skip the callbacks. */
+  complete: (muteCallbacks?: boolean | number) => JSAnimation | undefined
   /** Stops the animation and removes it from the Anime.js engine. */
   cancel: () => JSAnimation | undefined
-  /** Cancels the animation and restores all animated properties to their original values. */
-  revert: () => JSAnimation | undefined
+  /** Cancels the animation and restores all animated properties to their original values. Pass `false` to restore them without rendering the animation at 0 first (Anime.js 5 only). */
+  revert: (...args: Parameters<JSAnimation["revert"]>) => JSAnimation | undefined
   /** Resets the animation to its initial state. Pass `true` for a soft reset that preserves the current cycle. */
   reset: (softReset?: boolean) => JSAnimation | undefined
   /** Seeks to a specific time (in ms). */
@@ -91,16 +91,16 @@ export function useAnimate(
     return animation.value?.resume()
   }
 
-  function complete() {
-    return animation.value?.complete()
+  function complete(muteCallbacks?: boolean | number) {
+    return animation.value?.complete(muteCallbacks)
   }
 
   function cancel() {
     return animation.value?.cancel()
   }
 
-  function revert() {
-    return animation.value?.revert()
+  function revert(...args: Parameters<JSAnimation["revert"]>) {
+    return animation.value?.revert(...args)
   }
 
   function reset(softReset?: boolean) {
