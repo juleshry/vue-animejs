@@ -376,4 +376,18 @@ describe("useTimeline", () => {
     expect(mock_timeline.add).toHaveBeenLastCalledWith(el, { translateX: 200 }, undefined)
     expect(mock_timeline.set).toHaveBeenLastCalledWith(el, { opacity: 200 }, undefined)
   })
+
+  it("forwards revert's `render` argument (Anime.js 5)", () => {
+    const [result] = withSetup(() => useTimeline())
+    // Anime.js 4 types `revert` without it
+    const revert = result.revert as (render?: boolean) => unknown
+    revert(false)
+    expect(mock_timeline.revert).toHaveBeenLastCalledWith(false)
+  })
+
+  it("forwards complete's `muteCallbacks` argument", () => {
+    const [result] = withSetup(() => useTimeline())
+    result.complete(true)
+    expect(mock_timeline.complete).toHaveBeenLastCalledWith(true)
+  })
 })

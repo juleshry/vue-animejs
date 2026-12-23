@@ -74,7 +74,11 @@ export function useLayout(
     return layout.value?.animate(params)
   }
 
-  async function update(callback: (layout: AutoLayout) => unknown, params?: LayoutAnimationParams) {
+  // Annotated: the inferred type loses the timeline's `then` with Anime.js 5
+  async function update(
+    callback: (layout: AutoLayout) => unknown,
+    params?: LayoutAnimationParams
+  ): Promise<Timeline | undefined> {
     const instance = layout.value
     if (!instance) return undefined
 

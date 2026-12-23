@@ -115,6 +115,9 @@ export type StaggerValue = number | string | [number, number] | [string, string]
  * Anime.js creates the animation, so if you create one inside your own `watchEffect` or
  * `computed`, that effect does depend on them.)
  *
+ * With a `[from, to]` range, what `start` does depends on the installed Anime.js: 5.x adds it to the first value too
+ * (`stagger([200, 800], { start: 100 })` goes from 300 to 900), 4.x doesn't (100 to 700).
+ *
  * Same name as Anime.js's and accepts everything it does, so it's a drop-in: import it from
  * `@juleshry/vue-animejs` (alias one of them when you need both in one file).
  *
@@ -137,6 +140,7 @@ export declare function stagger(val: MaybeRefOrGetter<StaggerValue>, params?: Ma
 - Reusing one `stagger()` across several timeline `add` calls positions each group after the previous one, where Anime.js's reuses the first group's start.
 - Called directly, outside an animation (no targets argument), it behaves like Anime.js's: one spread, computed on the first call.
 - Refs and getters passed as the value, the parameters or a parameter are read once per animation, when Anime.js first calls the stagger for it. The composables don't watch them: changing one doesn't re-create the animation, the next rebuild picks it up. They're read while Anime.js creates the animation, so if you create one yourself inside a `watchEffect` or `computed`, that effect does depend on them.
+- With a `[from, to]` range, `start` is added to the first value with Anime.js 5 (`stagger([200, 800], { start: 100 })` goes from 300 to 900), but not with 4.x (100 to 700).
 - `stagger(60)` and `stagger(60, {})` count as the same binding in a directive.
 - Creating it does nothing in Anime.js until an animation calls it, so it's safe to call during SSR.
 

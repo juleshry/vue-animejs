@@ -5,7 +5,7 @@ home: true
 hero:
   name: Vue x Animejs
   text: Animejs implementation for Vuejs.
-  tagline: Reactive, lifecycle-aware, SSR-safe animation composables, directives and components for Vue 3 — powered by Anime.js v4.
+  tagline: Reactive, lifecycle-aware, SSR-safe animation composables, directives and components for Vue 3 — powered by Anime.js.
   image:
     src: /icon-animated.svg
     alt: Vue x Animejs

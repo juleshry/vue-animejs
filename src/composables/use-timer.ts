@@ -19,14 +19,14 @@ export interface UseTimerReturn {
   alternate: () => Timer | undefined
   /** Resumes from a paused state. */
   resume: () => Timer | undefined
-  /** Jumps immediately to the end of the timer duration. */
-  complete: () => Timer | undefined
+  /** Jumps immediately to the end of the timer duration. Pass `true` to skip the callbacks. */
+  complete: (muteCallbacks?: boolean | number) => Timer | undefined
   /** Resets the timer to its initial state. Pass `true` for a soft reset that preserves the current cycle. */
   reset: (softReset?: boolean) => Timer | undefined
   /** Stops the timer and removes it from the Anime.js engine. */
   cancel: () => Timer | undefined
-  /** Cancels the timer and restores any associated state to its original values. */
-  revert: () => Timer | undefined
+  /** Cancels the timer and restores any associated state to its original values. Pass `false` to leave the clock where it is instead of seeking to 0 (Anime.js 5 only). */
+  revert: (...args: Parameters<Timer["revert"]>) => Timer | undefined
   /** Seeks to a specific time (in ms). */
   seek: (time: number, muteCallbacks?: boolean | number, internalRender?: boolean | number) => Timer | undefined
   /** Rescales the timer to a new total duration. */
@@ -75,8 +75,8 @@ export function useTimer(options: MaybeRefOrGetter<MaybeRefOptions<TimerParams>>
     return timer.value?.resume()
   }
 
-  function complete() {
-    return timer.value?.complete()
+  function complete(muteCallbacks?: boolean | number) {
+    return timer.value?.complete(muteCallbacks)
   }
 
   function reset(softReset?: boolean) {
@@ -87,8 +87,8 @@ export function useTimer(options: MaybeRefOrGetter<MaybeRefOptions<TimerParams>>
     return timer.value?.cancel()
   }
 
-  function revert() {
-    return timer.value?.revert()
+  function revert(...args: Parameters<Timer["revert"]>) {
+    return timer.value?.revert(...args)
   }
 
   function seek(time: number, muteCallbacks?: boolean | number, internalRender?: boolean | number) {
