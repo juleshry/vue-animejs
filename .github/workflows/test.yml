@@ -7,7 +7,13 @@ permissions: {}
 
 jobs:
   test:
+    name: test (animejs ${{ matrix.animejs }})
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # The lockfile's Anime.js 5.x, and the oldest version the peer range accepts
+        animejs: [locked, 4.5.0]
     steps:
       - uses: actions/checkout@v6
       - uses: oven-sh/setup-bun@v2
@@ -20,12 +26,22 @@ jobs:
       # lint type-checks docs/ and playground/, which have their own dependencies
       - run: bun install --cwd docs
       - run: bun install --cwd playground
+      - if: matrix.animejs != 'locked'
+        run: |
+          bun add --no-save animejs@${{ matrix.animejs }}
+          bun add --no-save --cwd playground animejs@${{ matrix.animejs }}
       - run: bun run format:check
       - run: bun run lint
       - run: bun run test
 
   e2e:
+    name: e2e (animejs ${{ matrix.animejs }})
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # The lockfile's Anime.js 5.x, and the oldest version the peer range accepts
+        animejs: [locked, 4.5.0]
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v6
@@ -36,6 +52,8 @@ jobs:
           key: ${{ runner.os }}-bun-${{ hashFiles('**/bun.lock') }}
           restore-keys: ${{ runner.os }}-bun-
       - run: bun install
+      - if: matrix.animejs != 'locked'
+        run: bun add --no-save animejs@${{ matrix.animejs }}
       # No --with-deps: the runner image already has Chromium's libraries, and apt only added CJK/Thai fonts the
       # fixtures don't use, while making the job depend on Ubuntu's mirrors (their DNS failing broke CI)
       - run: bunx playwright install chromium

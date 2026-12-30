@@ -30,6 +30,9 @@ const no_targets: TargetsArray = []
  * Anime.js creates the animation, so if you create one inside your own `watchEffect` or
  * `computed`, that effect does depend on them.)
  *
+ * With a `[from, to]` range, what `start` does depends on the installed Anime.js: 5.x adds it to the first value too
+ * (`stagger([200, 800], { start: 100 })` goes from 300 to 900), 4.x doesn't (100 to 700).
+ *
  * Same name as Anime.js's and accepts everything it does, so it's a drop-in: import it from
  * `@juleshry/vue-animejs` (alias one of them when you need both in one file).
  *

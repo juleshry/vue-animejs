@@ -1,8 +1,9 @@
 import { describe, it, expect, vi } from "vite-plus/test"
 import { defineComponent, h, nextTick, ref } from "vue"
 import { mount } from "@vue/test-utils"
-import { createTimeline } from "animejs"
-import { AnimeTimeline, type AnimeTimelineExposed, AnimeTimelineItem, stagger } from "@lib"
+import { createTimeline, engine } from "animejs"
+import { AnimeTimeline, type AnimeTimelineExposed, AnimeTimelineItem, stagger, useTimeline } from "@lib"
+import { withSetup } from "../utils"
 
 // Real animejs: positions ("<", "-=", labels, staggers) resolve against the previous add() when the timeline is
 // built, which a mock can't show. A rebuild must give the same timeline as the equivalent hand-written chain.
@@ -139,6 +140,61 @@ describe("AnimeTimeline with real Anime.js", () => {
     wrapper.unmount()
   })
 
+  // Regression: Anime.js 5 keeps `_loopDelay` in ms whatever `engine.timeUnit` is, unlike the public time getters
+  it("keeps what's drawn when rebuilt during a `loopDelay`, with an engine counting in seconds", async () => {
+    engine.timeUnit = "s"
+    try {
+      const ids = ref(["a", "b"])
+      const tl = ref<AnimeTimelineExposed>()
+      const wrapper = mount(
+        defineComponent(
+          () => () =>
+            h(AnimeTimeline, { ref: tl, options: { autoplay: false, loop: true, loopDelay: 0.5 } }, () =>
+              ids.value.map(id => h(AnimeTimelineItem, { id, key: id, params: { opacity: [0, 1], duration: 0.5 } }))
+            )
+        ),
+        { attachTo: document.body }
+      )
+      await settle()
+      // Third iteration, 0.2 s into the delay after its 1 s: drawn at its end
+      tl.value!.seek(2 * 1.5 + 1.2)
+      expect(tl.value!.timeline!.currentIteration).toBe(2)
+
+      ids.value = ["a", "b", "c"]
+      await settle()
+      const timeline = tl.value!.timeline!
+      expect(timeline.currentIteration).toBe(2)
+      expect(timeline.iterationCurrentTime).toBeCloseTo(1)
+      wrapper.unmount()
+    } finally {
+      engine.timeUnit = "ms"
+    }
+  })
+
+  // Anime.js 5 renders a child's starting values as it's added, except for a property an earlier child animates: the
+  // first item's must be the ones showing, on both majors
+  it("shows the first item's starting values when two items animate the same property of the same target", async () => {
+    const tl = ref<AnimeTimelineExposed>()
+    const box = document.createElement("p")
+    const wrapper = mount(
+      defineComponent(
+        () => () =>
+          h(AnimeTimeline, { ref: tl, options: { autoplay: false } }, () => [
+            h(AnimeTimelineItem, { targets: box, params: { opacity: [0.2, 1], duration: 500, ease: "linear" } }),
+            h(AnimeTimelineItem, { targets: box, params: { opacity: [0.6, 0], duration: 500, ease: "linear" } }),
+          ])
+      ),
+      { attachTo: document.body }
+    )
+    await settle()
+    expect(box.style.opacity).toBe("0.2")
+    tl.value!.seek(250)
+    expect(Number(box.style.opacity)).toBeCloseTo(0.6)
+    tl.value!.seek(750)
+    expect(Number(box.style.opacity)).toBeCloseTo(0.3)
+    wrapper.unmount()
+  })
+
   describe("keeps what's drawn when an item makes the timeline longer, playing backwards", () => {
     function mountTimeline(options: Record<string, unknown>) {
       const ids = ref(["a", "b"])
@@ -221,6 +277,27 @@ describe("AnimeTimeline with real Anime.js", () => {
     expect(callbacks.onPause).not.toHaveBeenCalled()
     expect(callbacks.onBegin).not.toHaveBeenCalled()
     expect(callbacks.onComplete).not.toHaveBeenCalled()
+    wrapper.unmount()
+  })
+})
+
+describe("useTimeline with real Anime.js", () => {
+  it("staggers set() positions", () => {
+    const els = [0, 1, 2].map(() => document.createElement("p"))
+    const [tl, wrapper] = withSetup(() => useTimeline({ autoplay: false }))
+    tl.set(els, { opacity: 0.5 }, stagger(100, { start: 100 }))
+    tl.seek(250)
+    expect(els.map(el => el.style.opacity)).toEqual(["0.5", "0.5", expect.not.stringMatching("0.5")])
+    wrapper.unmount()
+  })
+
+  it("completes without callbacks when muted", () => {
+    const on_complete = vi.fn()
+    const [tl, wrapper] = withSetup(() => useTimeline({ autoplay: false, onComplete: on_complete }))
+    tl.add(document.createElement("p"), { opacity: [0, 1], duration: 500 })
+    tl.complete(true)
+    expect(tl.timeline.value!.completed).toBe(true)
+    expect(on_complete).not.toHaveBeenCalled()
     wrapper.unmount()
   })
 })

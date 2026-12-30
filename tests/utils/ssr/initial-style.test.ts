@@ -121,6 +121,11 @@ describe("getInitialStyle", () => {
   })
 
   describe("edge cases", () => {
+    // Anime.js writes them as 1 / 0
+    it("skips boolean values", () => {
+      expect(getInitialStyle({ opacity: [false, true], scale: { from: false } } as never)).toEqual({})
+    })
+
     it("emits zero from values", () => {
       expect(getInitialStyle({ translateX: [0, 100], scale: [0, 1], opacity: [0, 1] })).toEqual({
         opacity: "0",

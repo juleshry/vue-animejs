@@ -132,4 +132,18 @@ describe("useTimer", () => {
     expect(mock_createTimer).toHaveBeenCalledTimes(2)
     expect(mock_createTimer).toHaveBeenLastCalledWith({ duration: 2000, loop: true })
   })
+
+  it("forwards revert's `render` argument (Anime.js 5)", () => {
+    const [result] = withSetup(() => useTimer())
+    // Anime.js 4 types `revert` without it
+    const revert = result.revert as (render?: boolean) => unknown
+    revert(false)
+    expect(mock_timer.revert).toHaveBeenLastCalledWith(false)
+  })
+
+  it("forwards complete's `muteCallbacks` argument", () => {
+    const [result] = withSetup(() => useTimer())
+    result.complete(true)
+    expect(mock_timer.complete).toHaveBeenLastCalledWith(true)
+  })
 })

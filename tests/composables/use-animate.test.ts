@@ -178,4 +178,18 @@ describe("useAnimate", () => {
     expect(mock_animate).toHaveBeenCalledTimes(2)
     expect(mock_animate).toHaveBeenLastCalledWith(el, { translateX: 2, duration: 800 })
   })
+
+  it("forwards revert's `render` argument (Anime.js 5)", () => {
+    const [result] = withSetup(() => useAnimate(document.createElement("div"), { opacity: 1 }))
+    // Anime.js 4 types `revert` without it
+    const revert = result.revert as (render?: boolean) => unknown
+    revert(false)
+    expect(mock_animation.revert).toHaveBeenLastCalledWith(false)
+  })
+
+  it("forwards complete's `muteCallbacks` argument", () => {
+    const [result] = withSetup(() => useAnimate(document.createElement("div"), { opacity: 1 }))
+    result.complete(true)
+    expect(mock_animation.complete).toHaveBeenLastCalledWith(true)
+  })
 })

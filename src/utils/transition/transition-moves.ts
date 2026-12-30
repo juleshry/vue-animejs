@@ -100,12 +100,12 @@ export function useTransitionMoves(params: () => AnimationParams | false): Trans
         y: 0,
         onUpdate: self => {
           write()
-          move.onUpdate?.(self)
+          move.onUpdate?.call(self, self)
         },
         onComplete: self => {
           moving.delete(el)
           el.style.translate = original
-          move.onComplete?.(self)
+          move.onComplete?.call(self, self)
         },
       })
       moving.set(el, { offset, animation, original })

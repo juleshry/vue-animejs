@@ -145,12 +145,12 @@ export interface UseAnimateReturn {
   alternate: () => JSAnimation | undefined
   /** Resumes from a paused state. */
   resume: () => JSAnimation | undefined
-  /** Jumps immediately to the end of the animation. */
-  complete: () => JSAnimation | undefined
+  /** Jumps immediately to the end of the animation. Pass `true` to skip the callbacks. */
+  complete: (muteCallbacks?: boolean | number) => JSAnimation | undefined
   /** Stops the animation and removes it from the Anime.js engine. */
   cancel: () => JSAnimation | undefined
-  /** Cancels the animation and restores all animated properties to their original values. */
-  revert: () => JSAnimation | undefined
+  /** Cancels the animation and restores all animated properties to their original values. Pass `false` to restore them without rendering the animation at 0 first (Anime.js 5 only). */
+  revert: (...args: Parameters<JSAnimation["revert"]>) => JSAnimation | undefined
   /** Resets the animation to its initial state. Pass `true` for a soft reset that preserves the current cycle. */
   reset: (softReset?: boolean) => JSAnimation | undefined
   /** Seeks to a specific time (in ms). */
@@ -180,6 +180,7 @@ export declare function useAnimate(
 - The animation is created once the component has **mounted**, whatever form `target` takes (template ref, selector, element), so a selector can point into the component's own template, and server-rendered HTML is never touched before hydration.
 - A template ref that is still empty at mount (e.g. behind a `v-if`) creates the animation as soon as it resolves.
 - If `target` or `options` changes, the current animation is **cancelled** and a new one is created. For `options`, that means a new object in a ref / computed / getter, a ref inside it changing, or a property of a reactive options object mutated in place.
+- With Anime.js 5, `revert(false)` cancels the animation and restores the original values without rendering it at 0 first. With 4.x, `revert` takes no argument.
 - On component **unmount**, the watcher and animation are cleaned up automatically.
 
 ::: tip

@@ -27,7 +27,7 @@ function mountToggle(props: AnimeTransitionProps & Record<string, unknown>, show
 /** Calls the `onComplete` of the `n`-th `animate()` call (0-based), as Anime.js would when it finishes. */
 function complete(n: number) {
   const params = mock_animate.mock.calls[n][1] as AnimationParams
-  params.onComplete?.(mock_animate.mock.results[n].value)
+  params.onComplete?.call(mock_animate.mock.results[n].value, mock_animate.mock.results[n].value)
 }
 
 function lastAnimation(): { cancel: ReturnType<typeof vi.fn> } {
@@ -111,6 +111,9 @@ describe("AnimeTransition", () => {
     await nextTick()
     complete(0)
     expect(on_complete).toHaveBeenCalledOnce()
+    // As Anime.js calls it: the animation as both the argument and `this`
+    expect(on_complete).toHaveBeenCalledWith(lastAnimation())
+    expect(on_complete.mock.contexts[0]).toBe(lastAnimation())
   })
 
   it("cancels the enter animation when the element starts leaving midway", async () => {

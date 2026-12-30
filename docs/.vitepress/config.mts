@@ -53,7 +53,7 @@ export default defineConfig({
 
   title: "Vue x Animejs",
   description:
-    "Reactive, lifecycle-aware, SSR-safe animation composables, directives and components for Vue 3 — powered by Anime.js v4.",
+    "Reactive, lifecycle-aware, SSR-safe animation composables, directives and components for Vue 3 — powered by Anime.js.",
 
   srcDir: "src",
 
